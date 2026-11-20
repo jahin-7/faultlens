@@ -1,0 +1,7 @@
+failure_mode,test_rows_with_mode,caught,recall
+TWF,8,1,0.125
+HDF,18,18,1.0
+PWF,13,12,0.9230769230769231
+OSF,15,15,1.0
+RNF,2,0,0.0
+failure with no mode label,0,0,

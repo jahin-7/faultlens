@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+/* FaultLens · dot-matrix monochrome. Only risk earns colour: signal red marks values past the decision line.
+   Colours are variables so the theme (light / dark / system) can swap them; see ThemeToggle. */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+:root {
+  color-scheme: light;
+  --c-ground: #ededed;
+  --c-panel: #ffffff;
+  --c-ink: #0f0f0f;
+  --c-on-ink: #ffffff;
+  --c-ink-2: #3d3d3d;
+  --c-muted: #6a6a6a;
+  --c-faint: #a3a3a3;
+  --c-hairline: #e3e3e3;
+  --c-band: #cfcfcf;
+  --c-night: #0f0f0f;
+  --c-night-2: #1c1c1c;
+  --c-night-dot: #2f2f2f;
+  --c-night-muted: #9a9a9a;
+  --c-signal: #d71921;
+  --c-signal-soft: #fbe7e8;
+  --c-watch: #8a6a00;
+  --c-watch-soft: #f6efd9;
+  --c-clear: #1f7a4d;
+  --c-clear-soft: #e3f1e9;
+  --c-scroll: #c4c4c4;
+}
+
+/* Dark: a true-black ground, charcoal widgets, the hero widget lifted by a hairline. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --c-ground: #000000;
+  --c-panel: #141414;
+  --c-ink: #f2f2f2;
+  --c-on-ink: #0b0b0b;
+  --c-ink-2: #cfcfcf;
+  --c-muted: #9c9c9c;
+  --c-faint: #5c5c5c;
+  --c-hairline: #262626;
+  --c-band: #3a3a3a;
+  --c-night: #0a0a0a;
+  --c-night-2: #1a1a1a;
+  --c-night-dot: #2b2b2b;
+  --c-night-muted: #9a9a9a;
+  --c-signal: #ff3b3b;
+  --c-signal-soft: #3a1214;
+  --c-watch: #e6bd54;
+  --c-watch-soft: #2e2512;
+  --c-clear: #5bc48c;
+  --c-clear-soft: #0f2a1e;
+  --c-scroll: #3a3a3a;
+}
+
+@theme inline {
+  --color-ground: var(--c-ground);
+  --color-panel: var(--c-panel);
+  --color-ink: var(--c-ink);
+  --color-on-ink: var(--c-on-ink);
+  --color-ink-2: var(--c-ink-2);
+  --color-muted: var(--c-muted);
+  --color-faint: var(--c-faint);
+  --color-hairline: var(--c-hairline);
+  --color-band: var(--c-band);
+  --color-night: var(--c-night);
+  --color-night-2: var(--c-night-2);
+  --color-night-dot: var(--c-night-dot);
+  --color-night-muted: var(--c-night-muted);
+  --color-signal: var(--c-signal);
+  --color-signal-soft: var(--c-signal-soft);
+  --color-watch: var(--c-watch);
+  --color-watch-soft: var(--c-watch-soft);
+  --color-clear: var(--c-clear);
+  --color-clear-soft: var(--c-clear-soft);
+
+  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-dot: var(--font-doto), var(--font-geist-mono), monospace;
+
+  --radius-widget: 28px;
+}
+
+[data-theme="dark"] .bg-night {
+  box-shadow: inset 0 0 0 1px #262626;
+}
+
+html {
+  transition: background-color 250ms ease-out;
+}
+
+html {
+  background: var(--color-ground);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-feature-settings: "tnum" 1;
+}
+
+::selection {
+  background: var(--color-ink);
+  color: var(--color-on-ink);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+input,
+select,
+textarea {
+  caret-color: var(--color-signal);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--c-scroll) transparent;
+}
+
+/* Sliders: a transparent native range input laid over the typical-range band. */
+.fl-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  margin: 0;
+  background: transparent;
+  cursor: grab;
+  touch-action: pan-y;
+}
+.fl-slider:active { cursor: grabbing; }
+.fl-slider:focus-visible { outline: none; }
+.fl-slider::-webkit-slider-runnable-track { height: 8px; background: transparent; border: 0; }
+.fl-slider::-moz-range-track { height: 8px; background: transparent; border: 0; }
+.fl-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  margin-top: -7px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  border: 4px solid var(--color-panel);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fl-slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--color-ink);
+  border: 4px solid var(--color-panel);
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+}
+.fl-slider:hover::-webkit-slider-thumb { transform: scale(1.15); }
+.fl-slider:active::-webkit-slider-thumb { transform: scale(1.3); }
+.fl-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--color-ink); }
+.fl-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--color-ink); }
+.fl-slider.is-out::-webkit-slider-thumb { background: var(--color-signal); }
+.fl-slider.is-out::-moz-range-thumb { background: var(--color-signal); }
+
+/* ---------- Motion: materialize, grow, pop, draw. Everything starts from an already-correct layout. ---------- */
+@keyframes fl-rise {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: blur(0); }
+}
+@keyframes fl-grow-x {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes fl-grow-y {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+@keyframes fl-pop {
+  0% { transform: scale(0); opacity: 0; }
+  70% { transform: scale(1.35); opacity: 1; }
+  100% { transform: scale(1); opacity: 1; }
+}
+@keyframes fl-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgb(215 25 33 / 0.55); }
+  50% { box-shadow: 0 0 0 7px rgb(215 25 33 / 0); }
+}
+@keyframes fl-draw {
+  from { stroke-dashoffset: var(--len, 2000); }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes fl-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+@keyframes fl-scan {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}
+
+.anim-rise {
+  animation: fl-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.anim-grow-x {
+  transform-origin: left center;
+  animation: fl-grow-x 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.anim-grow-y {
+  transform-origin: bottom center;
+  animation: fl-grow-y 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.anim-pop {
+  animation: fl-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.anim-pulse { animation: fl-pulse 1.6s ease-out infinite; }
+.anim-draw {
+  stroke-dasharray: var(--len, 2000);
+  animation: fl-draw 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation-delay: var(--d, 0ms);
+}
+.anim-blink { animation: fl-blink 1.2s steps(2, jump-none) infinite; }
+.spring-left { transition: left 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
+.spring-width { transition: width 700ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms; }
+.lift { transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms; }
+.lift:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgb(0 0 0 / 0.07); }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise, .anim-grow-x, .anim-grow-y, .anim-pop, .anim-draw { animation: none !important; }
+  .anim-pulse, .anim-blink { animation: none !important; }
+  .lift:hover { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0ms !important;
+    animation-duration: 0ms !important;
+    transition-delay: 0ms !important;
+  }
+}

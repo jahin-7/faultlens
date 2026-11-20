@@ -1,0 +1,13 @@
+# scikit-learn must match the version the model was trained with (see ml/artifacts/ai4i/metadata.json).
+scikit-learn==1.6.1
+numpy==2.0.2
+pandas==2.3.3
+joblib==1.5.3
+fastapi==0.128.8
+uvicorn[standard]==0.39.0
+python-multipart==0.0.20
+python-dotenv==1.2.1
+
+# Tests
+pytest==8.4.2
+httpx==0.28.1

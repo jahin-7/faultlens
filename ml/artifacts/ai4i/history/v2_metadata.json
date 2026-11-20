@@ -1,0 +1,59 @@
+{
+  "project": "FaultLens",
+  "model_version": "faultlens-0.2.0",
+  "model_name": "Random Forest (balanced)",
+  "dataset": "AI4I 2020 Predictive Maintenance Dataset",
+  "dataset_source": "https://archive.ics.uci.edu/dataset/601/ai4i",
+  "dataset_doi": "10.24432/C5HS5C",
+  "dataset_license": "CC BY 4.0",
+  "dataset_note": "Synthetic benchmark dataset; not real factory telemetry.",
+  "data_loaded_from": "UCI Machine Learning Repository, dataset ID 601, retrieved with ucimlrepo",
+  "task": "row-level binary machine-failure classification",
+  "target": "Machine failure",
+  "features": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "engineered_features": [
+    "temp_diff_k",
+    "power_w",
+    "strain_min_nm"
+  ],
+  "feature_module": "faultlens_features.py (must be importable to load the joblib pipeline)",
+  "random_state": 42,
+  "split": {
+    "development_cv": 0.85,
+    "test": 0.15,
+    "stratified": true,
+    "test_identical_to_v1": true,
+    "cv_folds": 5
+  },
+  "model_selection_metric": "out-of-fold average_precision (5-fold stratified CV on development set)",
+  "threshold_selection_metric": "out-of-fold F2",
+  "decision_threshold": 0.36636363636363634,
+  "test_metrics": {
+    "precision": 0.9166666666666666,
+    "recall": 0.8627450980392157,
+    "f1": 0.8888888888888888,
+    "f2": 0.873015873015873,
+    "average_precision": 0.9102785480747052,
+    "roc_auc": 0.9860485256904695,
+    "balanced_accuracy": 0.9299922867697804
+  },
+  "test_confusion_matrix_tn_fp_fn_tp": [
+    1445,
+    4,
+    7,
+    44
+  ],
+  "development_rows": 8500,
+  "test_rows": 1500,
+  "positive_rate_full_dataset": 0.0339,
+  "trained_at_utc": "2026-11-20T07:00:33.326866+00:00",
+  "scikit_learn_version": "1.6.1",
+  "score_note": "predict_proba-derived classifier score; not independently calibrated."
+}

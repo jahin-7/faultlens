@@ -1,0 +1,220 @@
+{
+  "source": "UCI AI4I 2020 Predictive Maintenance Dataset (ai4i2020.csv), all 10,000 rows",
+  "source_url": "https://archive.ics.uci.edu/dataset/601/ai4i+2020+predictive+maintenance+dataset",
+  "failure_modes": [
+    {
+      "code": "TWF",
+      "name": "Tool wear failure",
+      "rule": "The tool is replaced or fails at a randomly chosen wear time between 200 and 240 min."
+    },
+    {
+      "code": "HDF",
+      "name": "Heat dissipation failure",
+      "rule": "Process minus air temperature below 8.6 K while rotational speed is below 1,380 rpm."
+    },
+    {
+      "code": "PWF",
+      "name": "Power failure",
+      "rule": "Power (torque x rotational speed in rad/s) below 3,500 W or above 9,000 W."
+    },
+    {
+      "code": "OSF",
+      "name": "Overstrain failure",
+      "rule": "Tool wear x torque above 11,000 min\u00b7Nm for type L, 12,000 for M, 13,000 for H."
+    },
+    {
+      "code": "RNF",
+      "name": "Random failure",
+      "rule": "A 0.1% chance of failure regardless of the readings."
+    }
+  ],
+  "generation_notes": {
+    "type": "Product quality variant: L (low), M (medium) or H (high).",
+    "air_temperature_k": "Random walk normalized to a standard deviation of 2 K around 300 K.",
+    "process_temperature_k": "Air temperature plus 10 K, with its own random walk (standard deviation 1 K).",
+    "rotational_speed_rpm": "Derived from a power of 2,860 W with normally distributed noise.",
+    "torque_nm": "Normally distributed around 40 Nm with a standard deviation of 10 Nm, never negative.",
+    "tool_wear_min": "Each process adds 5 / 3 / 2 min of wear for H / M / L; a new tool starts at 0."
+  },
+  "fields": {
+    "air_temperature_k": {
+      "all": {
+        "min": 295.3,
+        "p05": 297.1,
+        "p25": 298.3,
+        "median": 300.1,
+        "p75": 301.5,
+        "p95": 303.5,
+        "max": 304.5
+      },
+      "no_failure": {
+        "min": 295.3,
+        "p05": 297.1,
+        "p25": 298.3,
+        "median": 300.0,
+        "p75": 301.5,
+        "p95": 303.5,
+        "max": 304.5
+      },
+      "failure": {
+        "min": 295.6,
+        "p05": 297.2,
+        "p25": 299.1,
+        "median": 301.6,
+        "p75": 302.5,
+        "p95": 303.5,
+        "max": 304.4
+      }
+    },
+    "process_temperature_k": {
+      "all": {
+        "min": 305.7,
+        "p05": 307.7,
+        "p25": 308.8,
+        "median": 310.1,
+        "p75": 311.1,
+        "p95": 312.5,
+        "max": 313.8
+      },
+      "no_failure": {
+        "min": 305.7,
+        "p05": 307.7,
+        "p25": 308.8,
+        "median": 310.0,
+        "p75": 311.1,
+        "p95": 312.5,
+        "max": 313.8
+      },
+      "failure": {
+        "min": 306.1,
+        "p05": 307.9,
+        "p25": 309.5,
+        "median": 310.4,
+        "p75": 311.2,
+        "p95": 312.21,
+        "max": 313.7
+      }
+    },
+    "rotational_speed_rpm": {
+      "all": {
+        "min": 1168.0,
+        "p05": 1332.0,
+        "p25": 1423.0,
+        "median": 1503.0,
+        "p75": 1612.0,
+        "p95": 1868.05,
+        "max": 2886.0
+      },
+      "no_failure": {
+        "min": 1168.0,
+        "p05": 1339.0,
+        "p25": 1429.0,
+        "median": 1507.0,
+        "p75": 1615.0,
+        "p95": 1863.0,
+        "max": 2695.0
+      },
+      "failure": {
+        "min": 1181.0,
+        "p05": 1262.9,
+        "p25": 1326.5,
+        "median": 1365.0,
+        "p75": 1421.5,
+        "p95": 2641.0,
+        "max": 2886.0
+      }
+    },
+    "torque_nm": {
+      "all": {
+        "min": 3.8,
+        "p05": 23.5,
+        "p25": 33.2,
+        "median": 40.1,
+        "p75": 46.8,
+        "p95": 56.1,
+        "max": 76.6
+      },
+      "no_failure": {
+        "min": 12.6,
+        "p05": 23.6,
+        "p25": 33.1,
+        "median": 39.9,
+        "p75": 46.3,
+        "p95": 54.8,
+        "max": 70.0
+      },
+      "failure": {
+        "min": 3.8,
+        "p05": 12.09,
+        "p25": 45.95,
+        "median": 53.7,
+        "p75": 61.2,
+        "p95": 69.4,
+        "max": 76.6
+      }
+    },
+    "tool_wear_min": {
+      "all": {
+        "min": 0.0,
+        "p05": 9.95,
+        "p25": 53.0,
+        "median": 108.0,
+        "p75": 162.0,
+        "p95": 206.05,
+        "max": 253.0
+      },
+      "no_failure": {
+        "min": 0.0,
+        "p05": 9.0,
+        "p25": 52.0,
+        "median": 107.0,
+        "p75": 160.0,
+        "p95": 204.0,
+        "max": 246.0
+      },
+      "failure": {
+        "min": 0.0,
+        "p05": 14.7,
+        "p25": 84.5,
+        "median": 165.0,
+        "p75": 207.5,
+        "p95": 228.0,
+        "max": 253.0
+      }
+    }
+  },
+  "derived": {
+    "temperature_difference_k": {
+      "min": 7.6,
+      "p05": 8.4,
+      "p25": 9.3,
+      "median": 9.8,
+      "p75": 11.0,
+      "p95": 11.4,
+      "max": 12.1
+    },
+    "power_w": {
+      "min": 1148.44,
+      "p05": 4526.61,
+      "p25": 5561.18,
+      "median": 6271.03,
+      "p75": 7003.0,
+      "p95": 8036.64,
+      "max": 10469.92
+    },
+    "strain_min_nm": {
+      "min": 0.0,
+      "p05": 361.6,
+      "p25": 1963.65,
+      "median": 4012.95,
+      "p75": 6279.0,
+      "p95": 9372.9,
+      "max": 16497.0
+    }
+  },
+  "type_share": {
+    "L": 0.6,
+    "M": 0.2997,
+    "H": 0.1003
+  }
+}

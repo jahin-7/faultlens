@@ -1,0 +1,30 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# Node
+node_modules/
+dist/
+# Secrets
+.env
+.env.*
+!.env.example
+# Raw data downloads (the trained model itself is committed so the demo runs after cloning)
+ml/data/
+# OS
+.DS_Store
+
+# Local tooling (Claude Code settings, Impeccable skill)
+.claude/
+# Impeccable runtime state (shared files listed in its README can be re-added)
+.impeccable/*
+!.impeccable/config.json
+
+# Local demo database
+data/
+
+# Next.js build output and local HTTPS certificate
+frontend/.next/
+frontend/certificates/
+*.pem

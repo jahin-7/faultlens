@@ -1,0 +1,125 @@
+{
+  "project": "FaultLens",
+  "model_version": "faultlens-0.3.0",
+  "model_name": "Soft-vote ensemble (RF leaf=2 feat=0.5 + HGB lr=0.05 leaves=15)",
+  "dataset": "AI4I 2020 Predictive Maintenance Dataset",
+  "dataset_source": "https://archive.ics.uci.edu/dataset/601/ai4i",
+  "dataset_doi": "10.24432/C5HS5C",
+  "dataset_license": "CC BY 4.0",
+  "dataset_note": "Synthetic benchmark dataset; not real factory telemetry.",
+  "data_loaded_from": "UCI Machine Learning Repository, dataset ID 601, retrieved with ucimlrepo",
+  "task": "row-level binary machine-failure classification",
+  "target": "Machine failure",
+  "features": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "engineered_features": [
+    "temp_diff_k",
+    "power_w",
+    "strain_min_nm"
+  ],
+  "feature_module": "faultlens_features.py (must be importable to load the joblib pipeline)",
+  "random_state": 42,
+  "split": {
+    "development_cv": 0.85,
+    "test": 0.15,
+    "stratified": true,
+    "test_identical_to_v1": true,
+    "cv_folds": 5
+  },
+  "model_selection_metric": "out-of-fold average_precision (5-fold stratified CV on development set)",
+  "threshold_selection_metric": "out-of-fold F2",
+  "decision_threshold": 0.4822750177512459,
+  "decision_threshold_note": "Applies to calibrated predict_proba output.",
+  "raw_score_threshold": 0.5742424242424242,
+  "calibration": {
+    "method": "Platt scaling on out-of-fold development scores",
+    "a": 9.748811037658097,
+    "b": -5.669110535135457,
+    "test_quality": {
+      "brier_raw": 0.008924455776027455,
+      "brier_calibrated": 0.006963915944600731,
+      "log_loss_raw": 0.03796081776981111,
+      "log_loss_calibrated": 0.03528703420750258
+    }
+  },
+  "test_metrics_ci95": {
+    "precision": {
+      "point": 0.9148936170212766,
+      "ci95_low": 0.8301886792452831,
+      "ci95_high": 0.9787234042553191
+    },
+    "recall": {
+      "point": 0.8431372549019608,
+      "ci95_low": 0.7254901960784313,
+      "ci95_high": 0.9411764705882353
+    },
+    "f1": {
+      "point": 0.8775510204081632,
+      "ci95_low": 0.8,
+      "ci95_high": 0.94
+    },
+    "f2": {
+      "point": 0.8565737051792829,
+      "ci95_low": 0.7612839506172839,
+      "ci95_high": 0.9375
+    },
+    "average_precision": {
+      "point": 0.903108926676903,
+      "ci95_low": 0.8288392500179069,
+      "ci95_high": 0.9661059812041036
+    },
+    "roc_auc": {
+      "point": 0.986549209055603,
+      "ci95_low": 0.9735845545947849,
+      "ci95_high": 0.9964816844612241
+    },
+    "brier_calibrated": {
+      "point": 0.006963915944600731,
+      "ci95_low": 0.0037780316366636934,
+      "ci95_high": 0.010706565579428985
+    }
+  },
+  "hyperparameter_search": {
+    "random_forest": [
+      "RF leaf=1 feat=sqrt",
+      "RF leaf=2 feat=sqrt (v2)",
+      "RF leaf=4 feat=sqrt",
+      "RF leaf=2 feat=0.5"
+    ],
+    "hist_gradient_boosting": [
+      "HGB lr=0.05 leaves=31 (v2)",
+      "HGB lr=0.05 leaves=15",
+      "HGB lr=0.1 leaves=15",
+      "HGB lr=0.03 leaves=31 iter=500"
+    ],
+    "best_rf": "RF leaf=2 feat=0.5",
+    "best_hgb": "HGB lr=0.05 leaves=15"
+  },
+  "test_metrics": {
+    "precision": 0.9148936170212766,
+    "recall": 0.8431372549019608,
+    "f1": 0.8775510204081632,
+    "f2": 0.8565737051792829,
+    "average_precision": 0.903108926676903,
+    "roc_auc": 0.986549209055603,
+    "balanced_accuracy": 0.9201883652011529
+  },
+  "test_confusion_matrix_tn_fp_fn_tp": [
+    1445,
+    4,
+    8,
+    43
+  ],
+  "development_rows": 8500,
+  "test_rows": 1500,
+  "positive_rate_full_dataset": 0.0339,
+  "trained_at_utc": "2026-11-20T07:30:29.242899+00:00",
+  "scikit_learn_version": "1.6.1",
+  "score_note": "Calibrated probability (Platt scaling fitted on out-of-fold development scores). Calibrated on synthetic AI4I data only; not a real-world failure probability."
+}

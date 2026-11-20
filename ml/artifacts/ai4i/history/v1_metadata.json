@@ -1,0 +1,53 @@
+{
+  "project": "FaultLens",
+  "model_version": "faultlens-0.1.0",
+  "model_name": "Random Forest (balanced)",
+  "dataset": "AI4I 2020 Predictive Maintenance Dataset",
+  "dataset_source": "https://archive.ics.uci.edu/dataset/601/ai4i",
+  "dataset_doi": "10.24432/C5HS5C",
+  "dataset_license": "CC BY 4.0",
+  "dataset_note": "Synthetic benchmark dataset; not real factory telemetry.",
+  "task": "row-level binary machine-failure classification",
+  "target": "Machine failure",
+  "features": [
+    "Type",
+    "Air temperature [K]",
+    "Process temperature [K]",
+    "Rotational speed [rpm]",
+    "Torque [Nm]",
+    "Tool wear [min]"
+  ],
+  "random_state": 42,
+  "split": {
+    "train": 0.7,
+    "validation": 0.15,
+    "test": 0.15,
+    "stratified": true
+  },
+  "model_selection_metric": "validation average_precision",
+  "threshold_selection_metric": "validation F2",
+  "decision_threshold": 0.19313131313131313,
+  "test_metrics": {
+    "precision": 0.3944954128440367,
+    "recall": 0.8431372549019608,
+    "f1": 0.5375,
+    "f2": 0.6869009584664537,
+    "average_precision": 0.7475232537496639,
+    "roc_auc": 0.968944099378882,
+    "balanced_accuracy": 0.8987943003288272
+  },
+  "test_confusion_matrix_tn_fp_fn_tp": [
+    1383,
+    66,
+    8,
+    43
+  ],
+  "train_rows": 7000,
+  "validation_rows": 1500,
+  "test_rows": 1500,
+  "positive_rate_full_dataset": 0.0339,
+  "trained_at_utc": "2026-11-20T06:45:59.197003+00:00",
+  "python_note": "Record environment versions in the notebook output; use compatible scikit-learn when loading joblib.",
+  "scikit_learn_version": "1.6.1",
+  "score_note": "predict_proba-derived classifier score; not independently calibrated."
+}
