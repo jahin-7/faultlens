@@ -4,9 +4,7 @@ Machine-failure risk from six operating readings, with verified evaluation resul
 
 - `backend/` — FastAPI: trained model (faultlens-0.3.0), predictions (one machine or CSV), verified metrics, demo accounts and saved history (local SQLite), Ask FaultLens assistant (Groq, OpenAI-compatible; grounded in the model's own files).
 - `frontend/` — Next.js 16 app: Overview, Machines, Analyze data (manual entry, then CSV), Simulator (demo rules only), Alerts (sample), Model Lab, History, sign in.
-- `samples/` — three synthetic 10,000-row CSV files for demonstrating batch upload (see `samples/README.md`).
 - `ml/` — exported Kaggle artifacts and the reference-ranges script. `notebooks/` — the Kaggle training notebooks (v1–v3, telemetry).
-- `docs/PHASE_PLAN.md` — the delivery plan. `docs/PITCH_SCRIPT.md` — what to say in the faculty presentation, demo steps and likely questions.
 
 ## Run it locally
 

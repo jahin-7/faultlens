@@ -15,11 +15,6 @@ ml/data/
 # OS
 .DS_Store
 
-# Local tooling (Claude Code settings, Impeccable skill)
-.claude/
-# Impeccable runtime state (shared files listed in its README can be re-added)
-.impeccable/*
-!.impeccable/config.json
 
 # Local demo database
 data/
