@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { CountingNumber } from "@/components/Gauge";
-import { Button, ErrorNote, Label, ModelTag, PageHeader, Skeleton, Widget, cx, fmt } from "@/components/ui";
+import { Button, ErrorNote, Label, PageHeader, Skeleton, Widget, cx, fmt } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
 import type { ModelMetrics, TelemetryMetrics } from "@/lib/types";
@@ -31,8 +31,7 @@ export default function ModelLabPage() {
   const metrics = useApi(api.metrics);
   return (
     <div className="space-y-6">
-      <PageHeader title="Model Lab" sub="How the trained models were chosen and how they did on data they never saw. Every number is read from the exported evaluation files."
-        aside={<ModelTag version={metrics.data?.model_version} />} />
+      <PageHeader title="Model Lab" sub="How the trained models were chosen and how they did on data they never saw. Every number is read from the exported evaluation files." />
       <div role="tablist" aria-label="Model" className="grid grid-cols-2 gap-1 rounded-lg bg-hairline/70 p-1 sm:inline-flex">
         {([["ai4i", "Machine snapshot model"], ["telemetry", "Telemetry 24 h model"]] as const).map(([id, label]) => (
           <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)}
@@ -201,7 +200,7 @@ function Telemetry() {
             <p className="mt-1 text-xs text-muted">{fmt(fp)} of {fmt(tn + fp)} rows · {fn} missed · {fmt(tp)} caught</p>
           </div>
         </div>
-        <p className="mt-8 max-w-[62ch] text-sm leading-relaxed text-muted">{d.model_version} · {d.model_name} · {d.task}</p>
+        <p className="mt-8 max-w-[62ch] text-sm leading-relaxed text-muted">{d.model_name} · {d.task}</p>
       </Widget>
       <div className="cascade grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Widget aria-labelledby="abl-h">

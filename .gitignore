@@ -23,3 +23,8 @@ data/
 frontend/.next/
 frontend/certificates/
 *.pem
+
+# Pipeline run outputs
+ml/pipeline/faultlens_training_output/
+ml/pipeline/faultlens_*features.py
+ml/pipeline/*.zip

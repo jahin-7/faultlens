@@ -5,7 +5,7 @@ import Link from "next/link";
 
 import { ColumnBars, ProbabilityBar } from "@/components/bars";
 import { CountingNumber, RiskGauge } from "@/components/Gauge";
-import { Button, ButtonLink, ErrorNote, Label, ModelTag, PageHeader, SimTag, Skeleton, StatusPill, Widget, statusFor } from "@/components/ui";
+import { Button, ButtonLink, ErrorNote, Label, PageHeader, Skeleton, StatusPill, Widget, statusFor } from "@/components/ui";
 import { DEMO_ALERTS } from "@/lib/demo";
 import { useFleet } from "@/lib/fleet";
 
@@ -30,7 +30,6 @@ export default function OverviewPage() {
       <PageHeader
         title={title}
         sub="Sample fleet of six CNC mills. Readings are simulated; every probability comes from the trained model."
-        aside={<div className="flex flex-wrap gap-2"><SimTag>Simulated fleet</SimTag>{worst && <ModelTag version={worst.prediction.model_version} />}</div>}
       />
 
       {fleet.error && (

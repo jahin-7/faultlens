@@ -6,10 +6,10 @@ import { useMemo, useRef, useState, type DragEvent } from "react";
 import { ManualWhatIf } from "@/components/analyze/ManualWhatIf";
 import { ProbabilityBar } from "@/components/bars";
 import { CountingNumber } from "@/components/Gauge";
-import { Button, ErrorNote, Label, ModelTag, PageHeader, Skeleton, StatusPill, Widget, cx, fmt, statusFor } from "@/components/ui";
+import { Button, ErrorNote, Label, PageHeader, Skeleton, StatusPill, Widget, cx, fmt, statusFor } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { EXAMPLE_MACHINES } from "@/lib/demo";
-import { useApi, useAuth } from "@/lib/hooks";
+import { useAuth } from "@/lib/hooks";
 import type { BatchResponse, BatchRow, MachineReading } from "@/lib/types";
 
 const CSV_HEADER = "Product ID,Type,Air temperature [K],Process temperature [K],Rotational speed [rpm],Torque [Nm],Tool wear [min]";
@@ -28,7 +28,6 @@ type Loaded = { reading: MachineReading; label?: string; n: number };
 export default function AnalyzePage() {
   const [tab, setTab] = useState<"manual" | "csv">("manual");
   const [loaded, setLoaded] = useState<Loaded>({ reading: EXAMPLE_MACHINES[0].reading, n: 0 });
-  const info = useApi(api.modelInfo);
 
   function openInWhatIf(row: BatchRow) {
     setLoaded((l) => ({ reading: row.reading, label: row.product_id ?? `CSV line ${row.line}`, n: l.n + 1 }));
@@ -41,7 +40,6 @@ export default function AnalyzePage() {
       <PageHeader
         title="Analyze data"
         sub="Score your own machine readings with the trained model. Explore one machine live, or upload a file of many."
-        aside={<ModelTag version={info.data?.model_version} />}
       />
       <div role="tablist" aria-label="Input method" className="inline-flex rounded-lg bg-hairline/70 p-1">
         {([["manual", "One machine · live"], ["csv", "Upload CSV"]] as const).map(([id, label]) => (
@@ -257,7 +255,7 @@ function CsvUpload({ onOpen }: { onOpen: (row: BatchRow) => void }) {
             </table>
           </div>
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs text-muted">{rows.length > 500 ? `Showing the first 500 of ${rows.length} matching rows; the export has all. ` : ""}Scored by {res.model_version}. {user ? "Saved to your history." : "Sign in to save results."}</p>
+            <p className="text-xs text-muted">{rows.length > 500 ? `Showing the first 500 of ${rows.length} matching rows; the export has all. ` : ""}{user ? "Saved to your history." : "Sign in to save results."}</p>
             <Button variant="light" onClick={exportResults}><Download aria-hidden size={16} /> Export results CSV</Button>
           </div>
         </Widget>

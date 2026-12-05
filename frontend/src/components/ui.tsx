@@ -62,23 +62,6 @@ export function StatusPill({ status, children }: { status: Status; children?: Re
   );
 }
 
-export function SimTag({ children = "Simulated data" }: { children?: ReactNode }) {
-  return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-band bg-panel px-2.5 text-xs font-medium text-muted">
-      {children}
-    </span>
-  );
-}
-
-export function ModelTag({ version }: { version?: string }) {
-  return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-accent-soft px-2.5 text-xs font-medium text-accent-ink">
-      <span aria-hidden className="size-1.5 rounded-full bg-accent" />
-      Trained model{version ? ` · ${version}` : ""}
-    </span>
-  );
-}
-
 export function ButtonLink({ href, children, variant = "dark" }: { href: string; children: ReactNode; variant?: "dark" | "light" }) {
   return (
     <Link

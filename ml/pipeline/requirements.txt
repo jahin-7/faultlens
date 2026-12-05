@@ -1,0 +1,9 @@
+# Same scikit-learn as the trained model in ml/artifacts (the app refuses other versions).
+scikit-learn==1.6.1
+numpy==2.0.2
+pandas==2.3.3
+joblib==1.5.3
+matplotlib
+seaborn
+ucimlrepo
+ipython

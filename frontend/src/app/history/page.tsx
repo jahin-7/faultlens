@@ -51,7 +51,7 @@ function Signed() {
             <li key={h.id} className="anim-rise flex flex-wrap items-center gap-4 rounded-xl p-4 hover:bg-ground" style={{ ["--d" as string]: `${i * 50}ms` }}>
               <div className="min-w-0 flex-1">
                 <p className="font-semibold">{h.label}</p>
-                <p className="text-xs text-muted">{manual ? "One machine" : "CSV upload"} · {when(h.created_at)} · {String(s.model_version)}</p>
+                <p className="text-xs text-muted">{manual ? "One machine" : "CSV upload"} · {when(h.created_at)}</p>
               </div>
               {manual ? (
                 <div className="flex items-center gap-3">

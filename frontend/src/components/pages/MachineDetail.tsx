@@ -8,7 +8,7 @@ import { useState } from "react";
 import { RangeBar } from "@/components/bars";
 import { CountingNumber, RiskGauge } from "@/components/Gauge";
 import { PhysicsChecks } from "@/components/PhysicsChecks";
-import { Button, ErrorNote, Label, ModelTag, PageHeader, SimTag, Skeleton, StatusPill, Widget, cx, fmt, statusFor } from "@/components/ui";
+import { Button, ErrorNote, Label, PageHeader, Skeleton, StatusPill, Widget, cx, fmt, statusFor } from "@/components/ui";
 import { api } from "@/lib/api";
 import { DEMO_ALERTS } from "@/lib/demo";
 import { useFleet } from "@/lib/fleet";
@@ -58,7 +58,6 @@ export function MachineDetail({ id }: { id: string }) {
       <PageHeader
         title={`${m.id} · ${m.name}`}
         sub={`${m.line} · product type ${m.reading.type}. Readings are simulated; the probability comes from the trained model.`}
-        aside={<div className="flex flex-wrap gap-2"><SimTag>Simulated readings</SimTag><ModelTag version={p.model_version} /></div>}
       />
 
       <div className="cascade grid gap-4 lg:grid-cols-[1fr_1.4fr]">

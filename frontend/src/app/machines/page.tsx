@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { ProbabilityBar } from "@/components/bars";
-import { Button, ErrorNote, PageHeader, SimTag, Skeleton, StatusPill, Widget, cx, fmt, statusFor, type Status } from "@/components/ui";
+import { Button, ErrorNote, PageHeader, Skeleton, StatusPill, Widget, cx, fmt, statusFor, type Status } from "@/components/ui";
 import { useFleet } from "@/lib/fleet";
 
 const FILTERS: { id: "all" | Status; label: string }[] = [
@@ -27,7 +27,7 @@ export default function MachinesPage() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Machines" sub="Six simulated CNC mills, scored by the trained model. Select one for its readings and trends." aside={<SimTag>Simulated fleet</SimTag>} />
+      <PageHeader title="Machines" sub="Six simulated CNC mills, scored by the trained model. Select one for its readings and trends." />
 
       <div className="flex flex-wrap items-center gap-3">
         <label className="relative min-w-0 flex-1 sm:max-w-sm">

@@ -7,7 +7,7 @@ import { useState } from "react";
 import { RangeSlider } from "@/components/bars";
 import { CountingNumber, RiskGauge } from "@/components/Gauge";
 import { PhysicsChecks } from "@/components/PhysicsChecks";
-import { Label, PageHeader, SimTag, Widget, cx } from "@/components/ui";
+import { Label, PageHeader, Widget, cx } from "@/components/ui";
 import { EXAMPLE_MACHINES } from "@/lib/demo";
 import { assess } from "@/lib/mockPredictor";
 import type { MachineReading, ProductType } from "@/lib/types";
@@ -38,7 +38,6 @@ export default function SimulatorPage() {
       <PageHeader
         title="Simulator"
         sub="Explore how readings move a simulated risk index. Illustrative rules only - for real predictions use Analyze data."
-        aside={<SimTag>Simulated scoring · not the model</SimTag>}
       />
 
       <div role="group" aria-label="Demo presets" className="flex flex-wrap gap-2">

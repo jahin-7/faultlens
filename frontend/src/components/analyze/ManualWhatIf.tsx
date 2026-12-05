@@ -199,7 +199,7 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
               </div>
             </div>
             <p className="text-center text-lg font-semibold">{!live || outOfRange ? "-" : over ? "Flag for inspection" : "Below the decision line · no action"}</p>
-            <p className="text-center text-xs text-muted">{live?.model_version ?? "faultlens"} · calibrated probability on synthetic AI4I data</p>
+            <p className="text-center text-xs text-muted">Calibrated probability on synthetic AI4I data</p>
             <div className="flex w-full flex-wrap justify-center gap-2">
               {user ? (
                 <button type="button" onClick={() => void save()} disabled={saving || !live || outOfRange}
