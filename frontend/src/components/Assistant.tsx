@@ -84,7 +84,7 @@ export function Assistant() {
         aria-expanded={open}
         aria-controls="assistant-panel"
         aria-label={open ? "Close assistant" : "Ask FaultLens"}
-        className="fixed bottom-4 right-4 z-40 inline-flex size-13 items-center justify-center gap-2 rounded-full bg-ink sm:bottom-5 sm:right-5 sm:w-auto sm:px-5 text-sm font-medium text-on-ink shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform duration-150 active:scale-[0.97]"
+        className="fixed bottom-4 right-4 z-40 inline-flex size-13 items-center justify-center gap-2 rounded-full bg-accent sm:bottom-5 sm:right-5 sm:w-auto sm:px-5 text-sm font-medium text-on-accent shadow-[0_10px_30px_rgba(0,0,0,0.25)] transition-transform duration-150 active:scale-[0.97]"
       >
         {open ? <X aria-hidden size={18} /> : <MessageCircle aria-hidden size={18} strokeWidth={1.75} />}
         <span className="hidden sm:inline">{open ? "Close" : "Ask FaultLens"}</span>
@@ -101,7 +101,7 @@ export function Assistant() {
         <header className="flex items-center gap-3 border-b border-hairline px-5 py-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-[0.9375rem] font-semibold">Ask FaultLens</h2>
-            <p className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">Answers from the model&apos;s verified files</p>
+            <p className="text-xs text-muted">Answers from the model&apos;s verified files</p>
           </div>
         </header>
 
@@ -115,14 +115,14 @@ export function Assistant() {
             <div key={i} className={cx("flex flex-col", t.role === "user" ? "items-end" : "items-start")}>
               <div
                 className={cx(
-                  "max-w-[88%] whitespace-pre-wrap rounded-3xl px-4 py-2.5 text-sm leading-relaxed",
-                  t.role === "user" ? "rounded-br-lg bg-ink text-on-ink" : "rounded-bl-lg bg-ground text-ink",
+                  "max-w-[88%] whitespace-pre-wrap rounded-xl px-4 py-2.5 text-sm leading-relaxed",
+                  t.role === "user" ? "rounded-br-lg bg-accent text-on-accent" : "rounded-bl-lg bg-ground text-ink",
                 )}
               >
                 {t.content}
               </div>
               {t.role === "assistant" && (t.sources?.length || t.usedModel) && (
-                <p className="mt-1.5 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted">
+                <p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted">
                   <FileText aria-hidden size={12} />
                   {[...(t.usedModel ? ["trained model prediction"] : []), ...(t.sources ?? [])].filter((v, j, a) => a.indexOf(v) === j).join(" · ")}
                 </p>
@@ -136,7 +136,7 @@ export function Assistant() {
               ))}
             </div>
           )}
-          {error && <p role="alert" className="rounded-2xl bg-signal-soft px-4 py-3 text-sm text-signal">{error}</p>}
+          {error && <p role="alert" className="rounded-lg bg-signal-soft px-4 py-3 text-sm text-signal">{error}</p>}
         </div>
 
         {turns.length === 0 && (
@@ -146,7 +146,7 @@ export function Assistant() {
                 key={q}
                 type="button"
                 onClick={() => void ask(q)}
-                className="min-h-9 rounded-2xl bg-ground px-3 py-1.5 text-left text-[13px] text-ink-2 transition-colors hover:bg-hairline"
+                className="min-h-9 rounded-lg bg-ground px-3 py-1.5 text-left text-[13px] text-ink-2 transition-colors hover:bg-hairline"
               >
                 {q}
               </button>
@@ -169,13 +169,13 @@ export function Assistant() {
               }
             }}
             placeholder="Ask about a machine or the model…"
-            className="max-h-32 min-h-11 flex-1 resize-none rounded-2xl bg-ground px-4 py-2.5 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-ink"
+            className="max-h-32 min-h-11 flex-1 resize-none rounded-lg border border-hairline bg-panel px-4 py-2.5 text-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-accent/15"
           />
           <button
             type="submit"
             disabled={busy || !draft.trim()}
             aria-label="Send"
-            className="grid size-11 shrink-0 place-items-center rounded-full bg-ink text-on-ink transition-opacity disabled:opacity-30"
+            className="grid size-11 shrink-0 place-items-center rounded-full bg-accent text-on-accent transition-opacity disabled:opacity-30"
           >
             <ArrowUp aria-hidden size={18} />
           </button>

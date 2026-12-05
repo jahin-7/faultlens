@@ -34,12 +34,11 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
     }
   }
 
-  const field = "h-12 w-full rounded-2xl bg-ground px-4 text-[0.9375rem] outline-none focus:ring-2 focus:ring-ink";
+  const field = "h-12 w-full rounded-lg border border-hairline bg-panel px-4 text-[0.9375rem] outline-none transition-[border-color,box-shadow] duration-150 focus:border-accent focus:ring-4 focus:ring-accent/15";
   return (
     <div className="mx-auto max-w-md py-6">
       <Widget className="p-8">
-        <h1 className="font-dot text-4xl font-extrabold">{signup ? "JOIN" : "HELLO"}</h1>
-        <p className="mt-2 text-lg font-semibold">{signup ? "Create a FaultLens account" : "Sign in to FaultLens"}</p>
+        <h1 className="text-2xl font-semibold tracking-[-0.02em]">{signup ? "Create a FaultLens account" : "Sign in to FaultLens"}</h1>
         <p className="mt-1 text-sm text-muted">Your checks and uploads are saved to your history. Demo accounts live in a local database.</p>
         <form onSubmit={submit} className="mt-6 space-y-4">
           {signup && (

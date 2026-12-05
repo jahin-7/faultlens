@@ -32,7 +32,7 @@ export function RiskStrip({ points, threshold, min, max, value, stale }: {
           );
         })}
       </div>
-      <span className="absolute -top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-ink transition-[left] duration-150" style={{ left: `${pos}%` }} />
+      <span className="absolute -top-1 h-4 w-0.5 -translate-x-1/2 rounded-full bg-accent transition-[left] duration-150" style={{ left: `${pos}%` }} />
     </div>
   );
 }

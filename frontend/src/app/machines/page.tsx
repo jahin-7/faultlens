@@ -38,7 +38,7 @@ export default function MachinesPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search by ID, line or job"
-            className="h-11 w-full rounded-full bg-panel pl-10 pr-4 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-ink"
+            className="h-10 w-full rounded-lg border border-hairline bg-panel pl-10 pr-4 text-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-accent/15"
           />
         </label>
         <div role="group" aria-label="Filter by status" className="inline-flex rounded-full bg-panel p-1">
@@ -48,7 +48,7 @@ export default function MachinesPage() {
               type="button"
               aria-pressed={filter === f.id}
               onClick={() => setFilter(f.id)}
-              className={cx("min-h-9 rounded-full px-4 text-sm font-medium transition-colors duration-150", filter === f.id ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-ground")}
+              className={cx("min-h-9 rounded-lg px-4 text-sm font-medium transition-colors duration-150", filter === f.id ? "bg-accent text-on-accent" : "text-ink-2 hover:bg-ground")}
             >
               {f.label}
             </button>
@@ -63,7 +63,7 @@ export default function MachinesPage() {
         <Widget className="overflow-x-auto p-2 sm:p-4" aria-label="Machine list">
           <table className="w-full min-w-[760px] text-left text-sm">
             <thead>
-              <tr className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+              <tr className="text-xs text-muted">
                 <th scope="col" className="px-3 py-3 font-medium">Machine</th>
                 <th scope="col" className="px-3 py-3 font-medium">Line · type</th>
                 <th scope="col" className="px-3 py-3 text-right font-medium">Air K</th>

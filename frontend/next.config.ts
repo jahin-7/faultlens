@@ -37,6 +37,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // The dev-mode badge sits over the sidebar's sign-in button during demos.
+  devIndicators: false,
   turbopack: {
     rules: {
       "*.css": {

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Doto, Geist, Geist_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 
 import { Providers } from "@/components/Providers";
 import { Shell } from "@/components/Shell";
@@ -7,9 +7,7 @@ import { THEME_INIT_SCRIPT } from "@/components/ThemeToggle";
 
 import "./globals.css";
 
-const geist = Geist({ variable: "--font-geist", subsets: ["latin"] });
-const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
-const doto = Doto({ variable: "--font-doto", subsets: ["latin"], weight: ["600", "800"] });
+const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "FaultLens", template: "%s · FaultLens" },
@@ -18,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geist.variable} ${geistMono.variable} ${doto.variable}`} suppressHydrationWarning>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>

@@ -28,15 +28,15 @@ export function PhysicsChecks({ reading, dark = false }: { reading: MachineReadi
         <li key={c.name} className="anim-rise" style={{ ["--d" as string]: `${i * 90}ms` }}>
           <div className="flex items-baseline justify-between gap-3 text-sm">
             <span className="flex items-center gap-2 font-medium">
-              <span aria-hidden className={cx("size-2 rounded-full", c.bad ? "anim-pulse bg-signal" : dark ? "bg-white" : "bg-ink")} />
+              <span aria-hidden className={cx("size-2 rounded-full", c.bad ? "anim-pulse bg-signal" : dark ? "bg-accent" : "bg-accent")} />
               {c.name}
             </span>
             <span className={cx("font-mono", c.bad && "text-signal")}>{c.value}</span>
           </div>
-          <div aria-hidden className={cx("mt-2 h-1.5 overflow-hidden rounded-full", dark ? "bg-night-dot" : "bg-hairline")}>
-            <div className={cx("anim-grow-x h-full rounded-full", c.bad ? "bg-signal" : dark ? "bg-white" : "bg-ink")} style={{ width: `${c.fill * 100}%`, ["--d" as string]: `${150 + i * 90}ms` }} />
+          <div aria-hidden className={cx("mt-2 h-1.5 overflow-hidden rounded-full", dark ? "bg-hairline" : "bg-hairline")}>
+            <div className={cx("anim-grow-x h-full rounded-full", c.bad ? "bg-signal" : dark ? "bg-accent" : "bg-accent")} style={{ width: `${c.fill * 100}%`, ["--d" as string]: `${150 + i * 90}ms` }} />
           </div>
-          <p className={cx("mt-1.5 text-xs", dark ? "text-night-muted" : "text-muted")}>{c.rule}</p>
+          <p className={cx("mt-1.5 text-xs", dark ? "text-muted" : "text-muted")}>{c.rule}</p>
         </li>
       ))}
     </ul>

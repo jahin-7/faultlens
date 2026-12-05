@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { RangeSlider } from "@/components/bars";
-import { CountingNumber, DotRing } from "@/components/DotMatrix";
+import { CountingNumber, RiskGauge } from "@/components/Gauge";
 import { PhysicsChecks } from "@/components/PhysicsChecks";
 import { Label, PageHeader, SimTag, Widget, cx } from "@/components/ui";
 import { EXAMPLE_MACHINES } from "@/lib/demo";
@@ -44,7 +44,7 @@ export default function SimulatorPage() {
       <div role="group" aria-label="Demo presets" className="flex flex-wrap gap-2">
         {EXAMPLE_MACHINES.map((ex) => (
           <button key={ex.id} type="button" aria-pressed={preset === ex.id} onClick={() => { setReading(ex.reading); setPreset(ex.id); }}
-            className={cx("min-h-10 rounded-full px-4 text-sm font-medium transition-colors duration-150", preset === ex.id ? "bg-ink text-on-ink" : "bg-panel text-ink-2 hover:bg-hairline")}>
+            className={cx("min-h-10 rounded-lg px-4 text-sm font-medium transition-colors duration-150", preset === ex.id ? "bg-accent-soft text-accent-ink ring-1 ring-accent/40" : "border border-hairline bg-panel text-ink-2 hover:bg-ground")}>
             {ex.label}
           </button>
         ))}
@@ -55,10 +55,10 @@ export default function SimulatorPage() {
           <h2 id="sim-in" className="text-base font-semibold">Operating measurements</h2>
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-hairline py-5">
             <p id="sim-type" className="text-sm font-semibold">Product type</p>
-            <div role="group" aria-labelledby="sim-type" className="inline-flex rounded-full bg-ground p-1">
+            <div role="group" aria-labelledby="sim-type" className="inline-flex rounded-lg bg-hairline/70 p-1">
               {(["L", "M", "H"] as ProductType[]).map((t) => (
                 <button key={t} type="button" aria-pressed={reading.type === t} onClick={() => { setReading((r) => ({ ...r, type: t })); setPreset(null); }}
-                  className={cx("size-10 rounded-full font-mono text-sm font-medium transition-colors", reading.type === t ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-hairline")}>{t}</button>
+                  className={cx("size-10 rounded-md font-mono text-sm font-medium transition-colors", reading.type === t ? "bg-panel text-ink shadow-sm" : "text-muted hover:text-ink")}>{t}</button>
               ))}
             </div>
           </div>
@@ -69,7 +69,7 @@ export default function SimulatorPage() {
                 <div className="flex items-center gap-2">
                   <input type="number" aria-label={`${c.label} value`} min={c.min} max={c.max} step={c.step} value={reading[c.key]}
                     onChange={(e) => set(c.key, parseFloat(e.target.value))}
-                    className="h-10 w-24 rounded-2xl bg-ground text-center font-mono text-sm outline-none focus:ring-2 focus:ring-ink" />
+                    className="h-10 w-24 rounded-lg border border-hairline bg-panel text-center font-mono text-sm outline-none transition-[border-color,box-shadow] duration-150 focus:border-accent focus:ring-4 focus:ring-accent/15" />
                   <span className="w-8 text-sm text-muted">{c.unit}</span>
                 </div>
               </div>
@@ -77,26 +77,26 @@ export default function SimulatorPage() {
                 <RangeSlider id={`sim-${c.key}`} value={reading[c.key]} min={c.min} max={c.max} step={c.step}
                   onChange={(v) => set(c.key, v)} valueText={`${reading[c.key].toFixed(c.digits)} ${c.unit}`} />
               </div>
-              <div className="flex justify-between font-mono text-[11px] text-muted"><span>{c.min}</span><span>{c.max}</span></div>
+              <div className="flex justify-between text-xs text-muted"><span>{c.min}</span><span>{c.max}</span></div>
             </div>
           ))}
         </Widget>
 
         <div className="space-y-4 lg:sticky lg:top-6">
           <Widget aria-live="polite" aria-labelledby="sim-out" className="flex flex-col items-center gap-4">
-            <div className="flex w-full items-start justify-between">
+            <div className="flex min-h-6 w-full items-start justify-between">
               <Label id="sim-out">Simulated risk index</Label>
-              <span className={cx("rounded-full px-2.5 py-0.5 font-mono text-[11px] uppercase tracking-[0.08em]", LEVEL_STYLE[a.riskLevel])}>{a.riskLevel}</span>
+              <span className={cx("rounded-lg px-2.5 py-0.5 text-xs", LEVEL_STYLE[a.riskLevel])}>{a.riskLevel}</span>
             </div>
             <div className="relative grid place-items-center">
-              <DotRing key={preset ?? "custom"} value={a.riskIndex / 100} threshold={0.5} size={220} dark={false} label={`Simulated risk index ${a.riskIndex} of 100`} />
+              <RiskGauge key={preset ?? "custom"} value={a.riskIndex / 100} threshold={0.5} size={220} label={`Simulated risk index ${a.riskIndex} of 100`} />
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 <CountingNumber value={a.riskIndex} digits={0} className={cx("text-[3rem] sm:text-[3.5rem]", a.riskLevel === "Critical" && "text-signal")} />
                 <Label className="mt-1">of 100 · not a probability</Label>
               </div>
             </div>
             <p className="text-center text-lg font-semibold">{a.headline}</p>
-            <p className="rounded-2xl bg-ground px-4 py-3 text-center text-xs text-ink-2">Simulated assessment — illustrative rules only. No trained ML model is used on this page.</p>
+            <p className="rounded-lg bg-ground px-4 py-3 text-center text-xs text-ink-2">Simulated assessment — illustrative rules only. No trained ML model is used on this page.</p>
           </Widget>
 
           <Widget aria-labelledby="sim-cond">
@@ -107,7 +107,7 @@ export default function SimulatorPage() {
               <ul className="mt-3 space-y-2.5">
                 {a.contributingConditions.map((c, i) => (
                   <li key={c.label} className="anim-rise flex gap-2.5 text-sm" style={{ ["--d" as string]: `${i * 60}ms` }}>
-                    <span aria-hidden className={cx("mt-1.5 size-2 shrink-0 rounded-full", c.severity === "danger" ? "anim-pulse bg-signal" : "bg-ink")} />
+                    <span aria-hidden className={cx("mt-1.5 size-2 shrink-0 rounded-full", c.severity === "danger" ? "anim-pulse bg-signal" : "bg-accent")} />
                     <span><span className="font-semibold">{c.label}</span> <span className="text-muted">· {c.reason}</span></span>
                   </li>
                 ))}

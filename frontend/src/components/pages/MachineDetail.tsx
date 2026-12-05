@@ -2,11 +2,11 @@
 
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useState } from "react";
 
 import { RangeBar } from "@/components/bars";
-import { CountingNumber, DotRing } from "@/components/DotMatrix";
+import { CountingNumber, RiskGauge } from "@/components/Gauge";
 import { PhysicsChecks } from "@/components/PhysicsChecks";
 import { Button, ErrorNote, Label, ModelTag, PageHeader, SimTag, Skeleton, StatusPill, Widget, cx, fmt, statusFor } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -61,13 +61,13 @@ export function MachineDetail({ id }: { id: string }) {
         aside={<div className="flex flex-wrap gap-2"><SimTag>Simulated readings</SimTag><ModelTag version={p.model_version} /></div>}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_1.4fr]">
+      <div className="cascade grid gap-4 lg:grid-cols-[1fr_1.4fr]">
         <Widget dark className="flex flex-col items-center gap-5" aria-label="Failure probability">
-          <div className="flex w-full items-start justify-between"><Label dark>Failure probability</Label><StatusPill status={statusFor(p.probability, p.threshold)} /></div>
+          <div className="flex min-h-6 w-full items-start justify-between"><Label dark>Failure probability</Label><StatusPill status={statusFor(p.probability, p.threshold)} /></div>
           <div className="relative grid place-items-center">
-            <DotRing value={p.probability} threshold={p.threshold} size={260} label={`${(p.probability * 100).toFixed(1)}% failure probability`} />
+            <RiskGauge value={p.probability} threshold={p.threshold} size={260} label={`${(p.probability * 100).toFixed(1)}% failure probability`} />
             <div className="absolute inset-0 flex flex-col items-center justify-center">
-              <CountingNumber value={p.probability * 100} className={cx("text-[3rem] sm:text-[3.75rem]", p.prediction ? "text-signal" : "text-white")} />
+              <CountingNumber value={p.probability * 100} redAbove={p.threshold * 100} className="text-[3rem] sm:text-[3.75rem]" />
               <Label dark className="mt-2">decision line {(p.threshold * 100).toFixed(1)}%</Label>
             </div>
           </div>
@@ -99,10 +99,10 @@ export function MachineDetail({ id }: { id: string }) {
           <Widget aria-labelledby="trend-h">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <Label id="trend-h">Last 24 sample readings</Label>
-              <div role="tablist" aria-label="Signal" className="inline-flex rounded-full bg-ground p-1">
+              <div role="tablist" aria-label="Signal" className="inline-flex rounded-lg bg-hairline/70 p-1">
                 {SERIES.map((x) => (
                   <button key={x.id} role="tab" type="button" aria-selected={series === x.id} onClick={() => setSeries(x.id)}
-                    className={cx("min-h-8 rounded-full px-3 text-xs font-medium transition-colors", series === x.id ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-hairline")}>
+                    className={cx("min-h-8 rounded-lg px-3 text-xs font-medium transition-colors", series === x.id ? "bg-panel text-ink shadow-sm" : "text-muted hover:text-ink")}>
                     {x.label}
                   </button>
                 ))}
@@ -110,14 +110,20 @@ export function MachineDetail({ id }: { id: string }) {
             </div>
             <div className="mt-4 h-52">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart key={series} data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+                <AreaChart key={series} data={data} margin={{ top: 8, right: 8, bottom: 0, left: -12 }}>
+                  <defs>
+                    <linearGradient id="fl-area" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor="var(--c-accent)" stopOpacity={0.28} />
+                      <stop offset="100%" stopColor="var(--c-accent)" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
                   <CartesianGrid stroke="var(--c-hairline)" vertical={false} />
                   <XAxis dataKey="t" tick={{ fontSize: 11, fill: "var(--c-muted)" }} tickLine={false} axisLine={false} interval={5} />
                   <YAxis tick={{ fontSize: 11, fill: "var(--c-muted)" }} tickLine={false} axisLine={false} domain={["auto", "auto"]} />
-                  <Tooltip formatter={(v) => [`${v} ${s.unit}`, s.label]} labelFormatter={(t) => `${Math.abs(Number(t))} readings ago`} contentStyle={{ borderRadius: 16, border: "none", background: "var(--c-panel)", color: "var(--c-ink)", boxShadow: "0 10px 30px rgba(0,0,0,.25)" }} />
+                  <Tooltip formatter={(v) => [`${v} ${s.unit}`, s.label]} labelFormatter={(t) => `${Math.abs(Number(t))} readings ago`} cursor={{ stroke: "var(--c-band)", strokeDasharray: "3 3" }} contentStyle={{ borderRadius: 10, border: "1px solid var(--c-hairline)", background: "var(--c-panel)", color: "var(--c-ink)", fontSize: 13, boxShadow: "0 8px 24px -8px rgba(15,23,42,.2)" }} />
                   {s.limit && <ReferenceLine y={s.limit} stroke="var(--c-signal)" strokeDasharray="4 4" label={{ value: `${s.limit} ${s.unit}`, fill: "var(--c-signal)", fontSize: 11, position: "insideTopLeft" }} />}
-                  <Line type="monotone" dataKey="v" stroke="var(--c-ink)" strokeWidth={2.5} dot={false} activeDot={{ r: 5, fill: "var(--c-signal)" }} isAnimationActive animationDuration={1200} />
-                </LineChart>
+                  <Area type="monotone" dataKey="v" stroke="var(--c-accent)" strokeWidth={2.5} fill="url(#fl-area)" dot={false} activeDot={{ r: 5, fill: "var(--c-panel)", stroke: "var(--c-accent)", strokeWidth: 2.5 }} isAnimationActive animationDuration={1200} animationEasing="ease-out" />
+                </AreaChart>
               </ResponsiveContainer>
             </div>
           </Widget>
@@ -128,7 +134,7 @@ export function MachineDetail({ id }: { id: string }) {
               <ul className="mt-2 divide-y divide-hairline">
                 {alerts.map((a) => (
                   <li key={a.id} className="flex gap-3 py-3 text-sm">
-                    <span className="w-20 shrink-0 font-mono text-xs uppercase tracking-[0.08em] text-muted">{a.severity}</span>
+                    <span className="w-20 shrink-0 font-mono text-xs text-muted">{a.severity}</span>
                     <span><span className="font-medium">{a.condition}.</span> <span className="text-muted">{a.detail}</span></span>
                   </li>
                 ))}

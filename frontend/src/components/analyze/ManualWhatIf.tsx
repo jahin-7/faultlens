@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 
 import { RangeSlider } from "@/components/bars";
-import { CountingNumber, DotNumber, DotRing } from "@/components/DotMatrix";
+import { CountingNumber, Num, RiskGauge } from "@/components/Gauge";
 import { PhysicsChecks } from "@/components/PhysicsChecks";
 import { Button, ErrorNote, Label, StatusPill, Widget, cx, fmt, statusFor } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
@@ -108,7 +108,7 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
           <label className="mt-4 block">
             <span className="text-xs font-medium text-muted">Name (for your history)</span>
             <input value={label} onChange={(e) => setLabel(e.target.value.slice(0, 80))} placeholder="e.g. Mill 3 · night shift"
-              className="mt-1 h-10 w-full rounded-2xl bg-ground px-4 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-ink" />
+              className="mt-1 h-10 w-full rounded-lg border border-hairline bg-panel px-4 text-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-accent/15" />
           </label>
 
           <div className="mt-2 flex flex-wrap items-start justify-between gap-4 border-b border-hairline py-5">
@@ -116,13 +116,13 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
               <p id="type-l" className="text-sm font-semibold">Product type</p>
               <p className="mt-1 text-[13px] text-muted">{TYPE_EXAMPLES}</p>
             </div>
-            <div role="group" aria-labelledby="type-l" className="inline-flex rounded-full bg-ground p-1">
+            <div role="group" aria-labelledby="type-l" className="inline-flex rounded-lg bg-hairline/70 p-1">
               {(["L", "M", "H"] as ProductType[]).map((t) => {
                 const p = sweep?.data.sweeps.type.find((x) => x.value === t)?.probability;
                 return (
                   <button key={t} type="button" aria-pressed={reading.type === t} onClick={() => update({ type: t })}
                     aria-label={`Type ${t}${p !== undefined ? `, ${(p * 100).toFixed(0)}% with these readings` : ""}`}
-                    className={cx("flex min-w-12 flex-col items-center rounded-full px-3 py-1.5 font-mono text-sm font-medium transition-colors", reading.type === t ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-hairline")}>
+                    className={cx("flex min-w-12 flex-col items-center rounded-lg px-3 py-1.5 font-mono text-sm font-medium transition-colors", reading.type === t ? "bg-panel text-ink shadow-sm" : "text-muted hover:text-ink")}>
                     {t}
                     {p !== undefined && <span className={cx("text-[11px] font-normal", p >= threshold ? "text-signal" : "opacity-60")}>{(p * 100).toFixed(0)}%</span>}
                   </button>
@@ -150,7 +150,7 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
                         const v = parseFloat(e.target.value);
                         update(Number.isNaN(v) ? {} : { [f.key]: v }, { [f.key]: e.target.value });
                       }}
-                      className={cx("h-11 w-28 rounded-2xl bg-ground text-center font-mono text-[0.9375rem] outline-none focus:ring-2", bad ? "text-signal ring-2 ring-signal" : "focus:ring-ink")} />
+                      className={cx("h-11 w-28 rounded-lg border bg-panel text-center font-mono text-[0.9375rem] outline-none transition-[border-color,box-shadow] duration-150 focus:ring-4", bad ? "border-signal text-signal ring-4 ring-signal/15" : "border-hairline focus:border-accent focus:ring-accent/15")} />
                     <span className="w-8 text-sm text-muted">{f.unit}</span>
                   </div>
                 </div>
@@ -166,7 +166,7 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
                     <span className="text-signal">Outside the dataset range ({f.min}–{f.max} {f.unit}); the model won&apos;t score it.</span>
                   ) : status && stats ? (
                     <>
-                      <span className={cx("rounded-full px-2 py-0.5 font-mono text-[11px] uppercase tracking-[0.08em]", status === "Typical" ? "bg-clear-soft text-clear" : "bg-watch-soft text-watch")}>{status}</span>
+                      <span className={cx("rounded-lg px-2 py-0.5 text-xs", status === "Typical" ? "bg-clear-soft text-clear" : "bg-watch-soft text-watch")}>{status}</span>
                       <span>Typical {fmt(stats.p05, f.digits)}–{fmt(stats.p95, f.digits)} {f.unit}</span>
                     </>
                   ) : null}
@@ -175,7 +175,7 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
             );
           })}
           <p className="mt-4 flex items-center gap-3 text-xs text-muted">
-            <span aria-hidden className="inline-flex h-2.5 w-16 overflow-hidden rounded-full"><span className="flex-1 bg-ink/10" /><span className="flex-1 bg-ink/20" /><span className="flex-1 bg-signal/25" /><span className="flex-1 bg-signal/45" /></span>
+            <span aria-hidden className="inline-flex h-2.5 w-16 overflow-hidden rounded-full"><span className="flex-1 bg-accent/10" /><span className="flex-1 bg-accent/20" /><span className="flex-1 bg-signal/25" /><span className="flex-1 bg-signal/45" /></span>
             Strip under each slider: the model&apos;s risk across that reading&apos;s range, with your other readings held fixed. Red is over the line.
           </p>
         </Widget>
@@ -183,41 +183,41 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
         {/* Live result + tools */}
         <div className="space-y-4 lg:sticky lg:top-6">
           <Widget dark aria-live="polite" aria-labelledby="result-h" className="flex flex-col items-center gap-4">
-            <div className="flex w-full items-start justify-between">
+            <div className="flex min-h-6 w-full items-start justify-between">
               <Label dark id="result-h">Live failure probability</Label>
               {live && !outOfRange ? <StatusPill status={statusFor(prob, threshold)} /> : null}
             </div>
             <div className="relative grid place-items-center">
-              <DotRing value={outOfRange ? 0 : prob} threshold={threshold} size={240} label={live ? `${(prob * 100).toFixed(1)}% failure probability` : "Scoring"} />
+              <RiskGauge value={outOfRange ? 0 : prob} threshold={threshold} size={240} label={live ? `${(prob * 100).toFixed(1)}% failure probability` : "Scoring"} />
               <div className="absolute inset-0 flex flex-col items-center justify-center">
                 {live && !outOfRange ? (
-                  <CountingNumber value={prob * 100} className={cx("text-[3rem] sm:text-[3.5rem]", over ? "text-signal" : "text-white")} />
+                  <CountingNumber value={prob * 100} redAbove={threshold * 100} className="text-[3rem] sm:text-[3.5rem]" />
                 ) : (
-                  <span className="font-mono text-sm text-night-muted">{outOfRange ? "out of range" : "scoring…"}</span>
+                  <span className="font-mono text-sm text-muted">{outOfRange ? "out of range" : "scoring…"}</span>
                 )}
                 <Label dark className="mt-2">line {(threshold * 100).toFixed(1)}%</Label>
               </div>
             </div>
             <p className="text-center text-lg font-semibold">{!live || outOfRange ? "—" : over ? "Flag for inspection" : "Below the decision line · no action"}</p>
-            <p className="text-center text-xs text-night-muted">{live?.model_version ?? "faultlens"} · calibrated probability on synthetic AI4I data</p>
+            <p className="text-center text-xs text-muted">{live?.model_version ?? "faultlens"} · calibrated probability on synthetic AI4I data</p>
             <div className="flex w-full flex-wrap justify-center gap-2">
               {user ? (
                 <button type="button" onClick={() => void save()} disabled={saving || !live || outOfRange}
-                  className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-[#0f0f0f] transition-transform active:scale-[0.98] disabled:opacity-40">
+                  className="inline-flex min-h-10 items-center gap-2 btn-sheen rounded-lg bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover transition-transform active:scale-[0.98] disabled:opacity-40">
                   <Save aria-hidden size={15} /> {saving ? "Saving…" : "Save to history"}
                 </button>
               ) : (
-                <Link href="/signin" className="inline-flex min-h-10 items-center gap-2 rounded-full bg-white px-4 text-sm font-medium text-[#0f0f0f]">
+                <Link href="/signin" className="inline-flex min-h-10 items-center gap-2 btn-sheen rounded-lg bg-accent px-4 text-sm font-medium text-on-accent hover:bg-accent-hover">
                   <Bookmark aria-hidden size={15} /> Sign in to save
                 </Link>
               )}
               <button type="button" disabled={!live || outOfRange}
                 onClick={() => setBaseline(baseline ? null : { reading, probability: prob, label: label || "Baseline" })}
-                className="inline-flex min-h-10 items-center gap-2 rounded-full bg-night-2 px-4 text-sm font-medium text-white transition-transform active:scale-[0.98] disabled:opacity-40">
+                className="inline-flex min-h-10 items-center gap-2 rounded-full border border-hairline bg-panel px-4 text-sm font-medium text-ink hover:bg-ground transition-transform active:scale-[0.98] disabled:opacity-40">
                 {baseline ? <><PinOff aria-hidden size={15} /> Unpin</> : <><Pin aria-hidden size={15} /> Pin to compare</>}
               </button>
             </div>
-            {saved && <p role="status" className="text-xs text-night-muted">{saved}</p>}
+            {saved && <p role="status" className="text-xs text-muted">{saved}</p>}
           </Widget>
 
           {error && <ErrorNote>{error}</ErrorNote>}
@@ -228,14 +228,14 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
               <div className="mt-3 flex items-end justify-between gap-4">
                 <div>
                   <p className="text-xs text-muted">Pinned</p>
-                  <DotNumber value={(baseline.probability * 100).toFixed(1)} className="text-3xl" suffix="%" />
+                  <Num value={(baseline.probability * 100).toFixed(1)} className="text-3xl" suffix="%" />
                 </div>
-                <div className={cx("rounded-full px-3 py-1 font-mono text-sm", prob - baseline.probability > 0.005 ? "bg-signal-soft text-signal" : prob - baseline.probability < -0.005 ? "bg-clear-soft text-clear" : "bg-ground text-muted")}>
+                <div className={cx("rounded-lg px-3 py-1 font-mono text-sm", prob - baseline.probability > 0.005 ? "bg-signal-soft text-signal" : prob - baseline.probability < -0.005 ? "bg-clear-soft text-clear" : "bg-ground text-muted")}>
                   {prob - baseline.probability >= 0 ? "+" : "−"}{Math.abs((prob - baseline.probability) * 100).toFixed(1)} pts
                 </div>
                 <div className="text-right">
                   <p className="text-xs text-muted">Now</p>
-                  <DotNumber value={(prob * 100).toFixed(1)} className={cx("text-3xl", over && "text-signal")} suffix="%" />
+                  <Num value={(prob * 100).toFixed(1)} className={cx("text-3xl", over && "text-signal")} suffix="%" />
                 </div>
               </div>
               <ul className="mt-4 space-y-1.5 text-sm">
@@ -259,7 +259,7 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
                     <li key={fx.field} className="anim-rise" style={{ ["--d" as string]: `${i * 70}ms` }}>
                       <button type="button"
                         onClick={() => fx.field === "type" ? update({ type: fx.to as ProductType }) : update({ [fx.field]: fx.to as number }, { [fx.field]: String(fx.to) })}
-                        className="flex w-full items-center justify-between gap-3 rounded-2xl bg-ground px-4 py-3 text-left text-sm transition-colors hover:bg-hairline">
+                        className="flex w-full items-center justify-between gap-3 rounded-lg bg-ground px-4 py-3 text-left text-sm transition-colors hover:bg-hairline">
                         <span>
                           <span className="font-semibold">{fx.field === "type" ? `Make it type ${fx.to}` : `${fx.label}: ${fx.from} → ${fx.to} ${fx.unit}`}</span>
                           <span className="block text-xs text-muted">Model gives {(fx.probability * 100).toFixed(1)}% · tap to try</span>
@@ -301,10 +301,10 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
 
       {/* Phone: the live result stays in reach while scrolling the sliders */}
       {live && !outOfRange && (
-        <div className="fixed inset-x-3 bottom-4 z-30 flex items-center justify-between gap-3 rounded-full bg-night py-2 pl-5 pr-20 text-white shadow-[0_10px_30px_rgba(0,0,0,0.3)] lg:hidden" aria-hidden>
-          <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-night-muted">Live</span>
-          <DotNumber value={(prob * 100).toFixed(1)} className={cx("text-2xl", over && "text-signal")} suffix="%" />
-          <span className={cx("font-mono text-[11px] uppercase tracking-[0.08em]", over ? "text-signal" : "text-night-muted")}>{over ? "Inspect" : "OK"}</span>
+        <div className="fixed inset-x-3 bottom-4 z-30 flex items-center justify-between gap-3 anim-rise rounded-xl border border-hairline bg-panel/95 py-2 pl-5 pr-20 text-ink shadow-lg backdrop-blur-md lg:hidden" aria-hidden>
+          <span className="text-xs text-muted">Live</span>
+          <Num value={(prob * 100).toFixed(1)} className={cx("text-2xl", over && "text-signal")} suffix="%" />
+          <span className={cx("text-xs", over ? "text-signal" : "text-muted")}>{over ? "Inspect" : "OK"}</span>
         </div>
       )}
     </div>

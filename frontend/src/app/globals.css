@@ -1,56 +1,65 @@
 @import "tailwindcss";
 
-/* FaultLens · dot-matrix monochrome. Only risk earns colour: signal red marks values past the decision line.
-   Colours are variables so the theme (light / dark / system) can swap them; see ThemeToggle. */
+/* FaultLens · clean dashboard. Light grey ground, white cards with a hairline border, one blue accent.
+   Red is kept for risk past the decision line, amber for "watch", green for "clear".
+   Colours are variables so the theme (light / dark / system) can swap them; see ThemeToggle.
+   The "night" tokens are kept as aliases of the normal card colours so older dark-widget markup renders as a plain card. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
   color-scheme: light;
-  --c-ground: #ededed;
+  --c-ground: #f4f6f9;
   --c-panel: #ffffff;
-  --c-ink: #0f0f0f;
+  --c-ink: #0f172a;
+  --c-ink-2: #334155;
+  --c-muted: #64748b;
+  --c-faint: #94a3b8;
+  --c-hairline: #e5e9f0;
+  --c-band: #cbd5e1;
+  --c-accent: #2563eb;
+  --c-accent-hover: #1d4ed8;
+  --c-accent-ink: #1d4ed8;
+  --c-accent-soft: #eff4ff;
+  --c-on-accent: #ffffff;
   --c-on-ink: #ffffff;
-  --c-ink-2: #3d3d3d;
-  --c-muted: #6a6a6a;
-  --c-faint: #a3a3a3;
-  --c-hairline: #e3e3e3;
-  --c-band: #cfcfcf;
-  --c-night: #0f0f0f;
-  --c-night-2: #1c1c1c;
-  --c-night-dot: #2f2f2f;
-  --c-night-muted: #9a9a9a;
-  --c-signal: #d71921;
-  --c-signal-soft: #fbe7e8;
-  --c-watch: #8a6a00;
-  --c-watch-soft: #f6efd9;
-  --c-clear: #1f7a4d;
-  --c-clear-soft: #e3f1e9;
-  --c-scroll: #c4c4c4;
+  --c-night: var(--c-panel);
+  --c-night-2: var(--c-ground);
+  --c-night-dot: var(--c-hairline);
+  --c-night-muted: var(--c-muted);
+  --c-signal: #c81e1e;
+  --c-signal-soft: #fef2f2;
+  --c-watch: #b45309;
+  --c-watch-soft: #fffbeb;
+  --c-clear: #15803d;
+  --c-clear-soft: #f0fdf4;
+  --c-scroll: #cbd5e1;
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 1px 3px rgb(15 23 42 / 0.04);
 }
 
-/* Dark: a true-black ground, charcoal widgets, the hero widget lifted by a hairline. */
 [data-theme="dark"] {
   color-scheme: dark;
-  --c-ground: #000000;
-  --c-panel: #141414;
-  --c-ink: #f2f2f2;
-  --c-on-ink: #0b0b0b;
-  --c-ink-2: #cfcfcf;
-  --c-muted: #9c9c9c;
-  --c-faint: #5c5c5c;
-  --c-hairline: #262626;
-  --c-band: #3a3a3a;
-  --c-night: #0a0a0a;
-  --c-night-2: #1a1a1a;
-  --c-night-dot: #2b2b2b;
-  --c-night-muted: #9a9a9a;
-  --c-signal: #ff3b3b;
-  --c-signal-soft: #3a1214;
-  --c-watch: #e6bd54;
+  --c-ground: #0b1120;
+  --c-panel: #111827;
+  --c-ink: #e5e7eb;
+  --c-ink-2: #cbd5e1;
+  --c-muted: #94a3b8;
+  --c-faint: #64748b;
+  --c-hairline: #1f2937;
+  --c-band: #334155;
+  --c-accent: #2563eb;
+  --c-accent-hover: #1d4ed8;
+  --c-accent-ink: #93c5fd;
+  --c-accent-soft: #172554;
+  --c-on-accent: #ffffff;
+  --c-on-ink: #0b1120;
+  --c-signal: #f87171;
+  --c-signal-soft: #3b1214;
+  --c-watch: #fbbf24;
   --c-watch-soft: #2e2512;
-  --c-clear: #5bc48c;
+  --c-clear: #4ade80;
   --c-clear-soft: #0f2a1e;
-  --c-scroll: #3a3a3a;
+  --c-scroll: #334155;
+  --shadow-card: none;
 }
 
 @theme inline {
@@ -63,6 +72,11 @@
   --color-faint: var(--c-faint);
   --color-hairline: var(--c-hairline);
   --color-band: var(--c-band);
+  --color-accent: var(--c-accent);
+  --color-accent-hover: var(--c-accent-hover);
+  --color-accent-ink: var(--c-accent-ink);
+  --color-accent-soft: var(--c-accent-soft);
+  --color-on-accent: var(--c-on-accent);
   --color-night: var(--c-night);
   --color-night-2: var(--c-night-2);
   --color-night-dot: var(--c-night-dot);
@@ -74,15 +88,11 @@
   --color-clear: var(--c-clear);
   --color-clear-soft: var(--c-clear-soft);
 
-  --font-sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-dot: var(--font-doto), var(--font-geist-mono), monospace;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-dot: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-widget: 28px;
-}
-
-[data-theme="dark"] .bg-night {
-  box-shadow: inset 0 0 0 1px #262626;
+  --radius-widget: 12px;
 }
 
 html {
@@ -97,24 +107,27 @@ html {
 
 body {
   font-family: var(--font-sans);
-  font-feature-settings: "tnum" 1;
+  font-feature-settings: "cv11" 1, "ss01" 1;
 }
 
+/* Figures in data line up; prose keeps Inter's normal spacing (tnum also widens hyphens). */
+.font-mono, td, .tabular-nums { font-variant-numeric: tabular-nums; }
+
 ::selection {
-  background: var(--color-ink);
-  color: var(--color-on-ink);
+  background: var(--color-accent-soft);
+  color: var(--color-ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
   border-radius: 6px;
 }
 
 input,
 select,
 textarea {
-  caret-color: var(--color-signal);
+  caret-color: var(--color-accent);
 }
 
 * {
@@ -139,51 +152,54 @@ textarea {
 .fl-slider::-moz-range-track { height: 8px; background: transparent; border: 0; }
 .fl-slider::-webkit-slider-thumb {
   -webkit-appearance: none;
-  width: 22px;
-  height: 22px;
-  margin-top: -7px;
+  width: 18px;
+  height: 18px;
+  margin-top: -5px;
   border-radius: 999px;
-  background: var(--color-ink);
-  border: 4px solid var(--color-panel);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
-  transition: transform 160ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  background: var(--color-panel);
+  border: 2px solid var(--color-accent);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.2);
+  transition: transform 120ms ease-out;
 }
 .fl-slider::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: var(--color-ink);
-  border: 4px solid var(--color-panel);
-  box-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  background: var(--color-panel);
+  border: 2px solid var(--color-accent);
+  box-shadow: 0 1px 3px rgb(15 23 42 / 0.2);
 }
-.fl-slider:hover::-webkit-slider-thumb { transform: scale(1.15); }
-.fl-slider:active::-webkit-slider-thumb { transform: scale(1.3); }
-.fl-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px var(--color-ink); }
-.fl-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px var(--color-ink); }
-.fl-slider.is-out::-webkit-slider-thumb { background: var(--color-signal); }
-.fl-slider.is-out::-moz-range-thumb { background: var(--color-signal); }
+.fl-slider:active::-webkit-slider-thumb { transform: scale(1.1); }
+.fl-slider:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px var(--color-accent-soft); }
+.fl-slider:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px var(--color-accent-soft); }
+.fl-slider.is-out::-webkit-slider-thumb { border-color: var(--color-signal); }
+.fl-slider.is-out::-moz-range-thumb { border-color: var(--color-signal); }
 
-/* ---------- Motion: materialize, grow, pop, draw. Everything starts from an already-correct layout. ---------- */
+/* ---------- Motion ----------
+   Focal moment: the risk gauge sweeps to the model's probability, its needle settling on the value and
+   the arc turning red only once it passes the decision line. Around it: cards arrive in a cascade
+   (rise + un-blur), bars wipe in left to right, rows stagger, numbers count up, the nav marker glides.
+   Every entrance starts from the final layout, so nothing reflows. */
 @keyframes fl-rise {
-  from { opacity: 0; transform: translateY(14px) scale(0.985); filter: blur(6px); }
+  from { opacity: 0; transform: translateY(16px) scale(0.98); filter: blur(8px); }
   to { opacity: 1; transform: none; filter: blur(0); }
 }
 @keyframes fl-grow-x {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
+  from { clip-path: inset(0 100% 0 0 round 999px); }
+  to { clip-path: inset(0 0 0 0 round 999px); }
 }
 @keyframes fl-grow-y {
-  from { transform: scaleY(0); }
-  to { transform: scaleY(1); }
+  from { transform: scaleY(0); opacity: 0.3; }
+  to { transform: scaleY(1); opacity: 1; }
 }
 @keyframes fl-pop {
-  0% { transform: scale(0); opacity: 0; }
-  70% { transform: scale(1.35); opacity: 1; }
+  0% { transform: scale(0.4); opacity: 0; }
+  60% { transform: scale(1.12); opacity: 1; }
   100% { transform: scale(1); opacity: 1; }
 }
 @keyframes fl-pulse {
-  0%, 100% { box-shadow: 0 0 0 0 rgb(215 25 33 / 0.55); }
-  50% { box-shadow: 0 0 0 7px rgb(215 25 33 / 0); }
+  0%, 100% { box-shadow: 0 0 0 0 rgb(220 38 38 / 0.45); }
+  50% { box-shadow: 0 0 0 6px rgb(220 38 38 / 0); }
 }
 @keyframes fl-draw {
   from { stroke-dashoffset: var(--len, 2000); }
@@ -193,53 +209,90 @@ textarea {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.25; }
 }
-@keyframes fl-scan {
-  from { transform: translateX(-100%); }
-  to { transform: translateX(100%); }
+@keyframes fl-shimmer {
+  from { background-position: 150% 0; }
+  to { background-position: -50% 0; }
+}
+@keyframes fl-sheen {
+  from { transform: translateX(-120%) skewX(-18deg); }
+  to { transform: translateX(220%) skewX(-18deg); }
+}
+@keyframes fl-ripple {
+  from { transform: scale(0.6); opacity: 0.55; }
+  to { transform: scale(2.6); opacity: 0; }
 }
 
 .anim-rise {
-  animation: fl-rise 620ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: fl-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--d, 0ms);
 }
 .anim-grow-x {
-  transform-origin: left center;
   animation: fl-grow-x 900ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--d, 0ms);
 }
 .anim-grow-y {
   transform-origin: bottom center;
-  animation: fl-grow-y 800ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: fl-grow-y 700ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--d, 0ms);
 }
 .anim-pop {
-  animation: fl-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  animation: fl-pop 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
   animation-delay: var(--d, 0ms);
 }
-.anim-pulse { animation: fl-pulse 1.6s ease-out infinite; }
+.anim-pulse { animation: fl-pulse 1.8s ease-out 3; }
 .anim-draw {
   stroke-dasharray: var(--len, 2000);
-  animation: fl-draw 1400ms cubic-bezier(0.65, 0, 0.35, 1) both;
+  animation: fl-draw 1300ms cubic-bezier(0.65, 0, 0.35, 1) both;
   animation-delay: var(--d, 0ms);
 }
 .anim-blink { animation: fl-blink 1.2s steps(2, jump-none) infinite; }
-.spring-left { transition: left 700ms cubic-bezier(0.34, 1.56, 0.64, 1); }
-.spring-width { transition: width 700ms cubic-bezier(0.34, 1.56, 0.64, 1), background-color 200ms; }
-.lift { transition: transform 200ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 200ms; }
-.lift:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgb(0 0 0 / 0.07); }
+.spring-left { transition: left 600ms cubic-bezier(0.16, 1, 0.3, 1); }
+.spring-width { transition: width 600ms cubic-bezier(0.16, 1, 0.3, 1), background-color 300ms; }
 
-@media (prefers-reduced-motion: reduce) {
-  .anim-rise, .anim-grow-x, .anim-grow-y, .anim-pop, .anim-draw { animation: none !important; }
-  .anim-pulse, .anim-blink { animation: none !important; }
-  .lift:hover { transform: none; }
+/* Cards in a page cascade in order; the delay is capped so long pages never make you wait. */
+.cascade > * { animation: fl-rise 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.cascade > :nth-child(1) { animation-delay: 0ms; }
+.cascade > :nth-child(2) { animation-delay: 70ms; }
+.cascade > :nth-child(3) { animation-delay: 140ms; }
+.cascade > :nth-child(4) { animation-delay: 210ms; }
+.cascade > :nth-child(5) { animation-delay: 280ms; }
+.cascade > :nth-child(n + 6) { animation-delay: 340ms; }
+
+/* Hover: the card stays put (no pointer flicker at its edge); its border warms and its shadow deepens. */
+.lift { transition: border-color 200ms, box-shadow 300ms cubic-bezier(0.16, 1, 0.3, 1); }
+.lift:hover { border-color: var(--c-band); box-shadow: 0 8px 24px -8px rgb(15 23 42 / 0.14); }
+
+/* Primary buttons: a light sheen crosses on hover, they press in on click. */
+.btn-sheen { position: relative; overflow: hidden; isolation: isolate; }
+.btn-sheen::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.28), transparent);
+  transform: translateX(-120%) skewX(-18deg);
+}
+.btn-sheen:hover::after { animation: fl-sheen 700ms cubic-bezier(0.16, 1, 0.3, 1); }
+
+.skeleton {
+  background: linear-gradient(90deg, var(--c-hairline) 0%, var(--c-ground) 50%, var(--c-hairline) 100%);
+  background-size: 200% 100%;
+  animation: fl-shimmer 1.4s linear infinite;
 }
 
+.ripple { position: relative; }
+.ripple::before {
+  content: ""; position: absolute; inset: 0; border-radius: 999px; background: currentColor;
+  animation: fl-ripple 1.8s cubic-bezier(0.16, 1, 0.3, 1) 2 forwards;
+}
+
+/* Reduced motion: no travel, blur or loops; colour and opacity changes that carry state remain, quickly. */
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0ms !important;
-    animation-duration: 0ms !important;
-    transition-delay: 0ms !important;
-  }
+  .anim-rise, .cascade > *, .anim-grow-x, .anim-grow-y, .anim-pop, .anim-draw { animation: fl-fade 150ms ease-out both !important; }
+  .anim-pulse, .anim-blink, .skeleton, .ripple::before, .btn-sheen:hover::after { animation: none !important; }
+  .spring-left, .spring-width { transition-duration: 0ms; }
+}
+@keyframes fl-fade { from { opacity: 0; } to { opacity: 1; } }
+
+.card {
+  background: var(--color-panel);
+  border: 1px solid var(--color-hairline);
+  box-shadow: var(--shadow-card);
 }

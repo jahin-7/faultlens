@@ -61,7 +61,7 @@ export function ThemeToggle() {
   }
 
   return (
-    <div role="radiogroup" aria-label="Colour theme" className="flex rounded-full bg-panel p-1">
+    <div role="radiogroup" aria-label="Colour theme" className="flex rounded-lg bg-ground p-1">
       {OPTIONS.map(({ id, label, Icon }) => (
         <button
           key={id}
@@ -70,8 +70,8 @@ export function ThemeToggle() {
           aria-checked={choice === id}
           onClick={() => choose(id)}
           className={cx(
-            "flex min-h-9 flex-1 items-center justify-center gap-1.5 rounded-full px-2 text-xs font-medium transition-colors duration-150",
-            choice === id ? "bg-ink text-on-ink" : "text-muted hover:text-ink",
+            "flex min-h-8 flex-1 items-center justify-center gap-1.5 rounded-md px-2 text-xs font-medium transition-[color,background-color,box-shadow] duration-200",
+            choice === id ? "bg-panel text-ink shadow-sm" : "text-muted hover:text-ink",
           )}
         >
           <Icon aria-hidden size={14} strokeWidth={1.75} />

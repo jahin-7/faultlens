@@ -1,4 +1,4 @@
-// Small shared building blocks for the dot-matrix monochrome world.
+// Small shared building blocks for the clean-dashboard look: white cards, one blue accent, red only for risk.
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -10,15 +10,17 @@ export function Widget({
   children, dark = false, className, as: Tag = "section", ...rest
 }: { children: ReactNode; dark?: boolean; className?: string; as?: "section" | "div" | "article"; "aria-labelledby"?: string; "aria-label"?: string; "aria-live"?: "polite" | "off" }) {
   return (
-    <Tag className={cx("rounded-[var(--radius-widget)] p-6", dark ? "bg-night text-white" : "bg-panel", className)} {...rest}>
+    // `dark` once marked the black hero widget; heroes are now ordinary cards, so it only adds an accent border.
+    <Tag className={cx("card rounded-[var(--radius-widget)] p-5 sm:p-6", dark && "border-accent/25", className)} {...rest}>
       {children}
     </Tag>
   );
 }
 
-export function Label({ children, dark = false, className, id }: { children: ReactNode; dark?: boolean; className?: string; id?: string }) {
+export function Label({ children, className, id }: { children: ReactNode; dark?: boolean; className?: string; id?: string }) {
   return (
-    <p id={id} className={cx("font-mono text-[11px] uppercase tracking-[0.12em]", dark ? "text-night-muted" : "text-muted", className)}>
+    // `dark` is still accepted from older call sites; labels look the same on every card now.
+    <p id={id} className={cx("text-[13px] font-medium text-muted", className)}>
       {children}
     </p>
   );
@@ -28,7 +30,7 @@ export function PageHeader({ title, sub, aside }: { title: string; sub?: ReactNo
   return (
     <header className="flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
-        <h1 className="text-[1.875rem] font-semibold leading-tight tracking-[-0.02em]">{title}</h1>
+        <h1 className="text-balance text-[1.625rem] font-semibold leading-tight tracking-[-0.02em] sm:text-[1.875rem]">{title}</h1>
         {sub && <p className="mt-1.5 max-w-[60ch] text-[0.9375rem] text-muted">{sub}</p>}
       </div>
       {aside}
@@ -53,7 +55,8 @@ const STATUS_TEXT: Record<Status, string> = { inspect: "Inspect", watch: "Watch"
 
 export function StatusPill({ status, children }: { status: Status; children?: ReactNode }) {
   return (
-    <span className={cx("inline-flex h-6 items-center rounded-full px-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.08em]", STATUS_STYLE[status])}>
+    <span className={cx("anim-pop inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-xs font-medium", STATUS_STYLE[status])}>
+      <span aria-hidden className={cx("size-1.5 rounded-full bg-current", status === "inspect" && "anim-pulse")} />
       {children ?? STATUS_TEXT[status]}
     </span>
   );
@@ -61,7 +64,7 @@ export function StatusPill({ status, children }: { status: Status; children?: Re
 
 export function SimTag({ children = "Simulated data" }: { children?: ReactNode }) {
   return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-full border border-dashed border-faint px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-md border border-dashed border-band bg-panel px-2.5 text-xs font-medium text-muted">
       {children}
     </span>
   );
@@ -69,8 +72,8 @@ export function SimTag({ children = "Simulated data" }: { children?: ReactNode }
 
 export function ModelTag({ version }: { version?: string }) {
   return (
-    <span className="inline-flex h-7 items-center gap-1.5 rounded-full bg-ink px-3 font-mono text-[11px] uppercase tracking-[0.1em] text-on-ink">
-      <span aria-hidden className="size-1.5 rounded-full bg-on-ink" />
+    <span className="inline-flex h-7 items-center gap-1.5 rounded-md bg-accent-soft px-2.5 text-xs font-medium text-accent-ink">
+      <span aria-hidden className="size-1.5 rounded-full bg-accent" />
       Trained model{version ? ` · ${version}` : ""}
     </span>
   );
@@ -81,8 +84,8 @@ export function ButtonLink({ href, children, variant = "dark" }: { href: string;
     <Link
       href={href}
       className={cx(
-        "inline-flex min-h-11 items-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,transform] duration-150 active:scale-[0.98]",
-        variant === "dark" ? "bg-ink text-on-ink hover:bg-ink-2" : "bg-panel text-ink hover:bg-hairline",
+        "inline-flex min-h-10 items-center gap-2 rounded-lg px-4 text-sm font-medium transition-[background-color,transform,box-shadow] duration-150 active:scale-[0.97]",
+        variant === "dark" ? "btn-sheen bg-accent text-on-accent shadow-sm hover:bg-accent-hover hover:shadow-md" : "border border-hairline bg-panel text-ink hover:bg-ground",
       )}
     >
       {children}
@@ -102,9 +105,9 @@ export function Button({
       onClick={onClick}
       disabled={disabled}
       className={cx(
-        "inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-sm font-medium transition-[background-color,color,transform] duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
-        variant === "dark" && "bg-ink text-on-ink hover:bg-ink-2",
-        variant === "light" && "bg-ground text-ink hover:bg-hairline",
+        "inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-4 text-sm font-medium transition-[background-color,color,transform,box-shadow] duration-150 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100",
+        variant === "dark" && "btn-sheen bg-accent text-on-accent shadow-sm hover:bg-accent-hover hover:shadow-md",
+        variant === "light" && "border border-hairline bg-panel text-ink hover:bg-ground",
         variant === "ghost" && "text-ink hover:bg-ground",
         className,
       )}
@@ -117,14 +120,14 @@ export function Button({
 
 export function ErrorNote({ children }: { children: ReactNode }) {
   return (
-    <p role="alert" className="rounded-2xl bg-signal-soft px-4 py-3 text-sm text-signal">
+    <p role="alert" className="anim-rise rounded-lg border border-signal/20 bg-signal-soft px-4 py-3 text-sm text-signal">
       {children}
     </p>
   );
 }
 
 export function Skeleton({ className }: { className?: string }) {
-  return <div aria-hidden className={cx("animate-pulse rounded-2xl bg-hairline", className)} />;
+  return <div aria-hidden className={cx("skeleton rounded-[var(--radius-widget)]", className)} />;
 }
 
 export function pct(p: number, digits = 1) {

@@ -5,7 +5,7 @@ import { useMemo, useRef, useState, type DragEvent } from "react";
 
 import { ManualWhatIf } from "@/components/analyze/ManualWhatIf";
 import { ProbabilityBar } from "@/components/bars";
-import { CountingNumber } from "@/components/DotMatrix";
+import { CountingNumber } from "@/components/Gauge";
 import { Button, ErrorNote, Label, ModelTag, PageHeader, Skeleton, StatusPill, Widget, cx, fmt, statusFor } from "@/components/ui";
 import { api, ApiError } from "@/lib/api";
 import { EXAMPLE_MACHINES } from "@/lib/demo";
@@ -43,10 +43,10 @@ export default function AnalyzePage() {
         sub="Score your own machine readings with the trained model. Explore one machine live, or upload a file of many."
         aside={<ModelTag version={info.data?.model_version} />}
       />
-      <div role="tablist" aria-label="Input method" className="inline-flex rounded-full bg-panel p-1">
+      <div role="tablist" aria-label="Input method" className="inline-flex rounded-lg bg-hairline/70 p-1">
         {([["manual", "One machine · live"], ["csv", "Upload CSV"]] as const).map(([id, label]) => (
           <button key={id} role="tab" type="button" aria-selected={tab === id} aria-controls={`panel-${id}`} onClick={() => setTab(id)}
-            className={cx("min-h-10 rounded-full px-5 text-sm font-medium transition-colors duration-150", tab === id ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-ground")}>
+            className={cx("min-h-10 rounded-lg px-5 text-sm font-medium transition-colors duration-150", tab === id ? "bg-panel text-ink shadow-sm" : "text-muted hover:text-ink")}>
             {label}
           </button>
         ))}
@@ -73,13 +73,13 @@ function Distribution({ rows, threshold }: { rows: BatchRow[]; threshold: number
         aria-label={`Probability distribution: ${bins.map((b, i) => `${i * 5}–${i * 5 + 5}%: ${b}`).join(", ")}`}>
         {bins.map((b, i) => (
           <div key={i} className="flex h-full flex-1 flex-col justify-end" title={`${i * 5}–${i * 5 + 5}% · ${b} machine${b === 1 ? "" : "s"}`}>
-            <div className={cx("anim-grow-y rounded-t-[4px]", (i + 1) / 20 > threshold ? "bg-signal" : "bg-ink/70")}
+            <div className={cx("anim-grow-y rounded-t-[4px]", (i + 1) / 20 > threshold ? "bg-signal" : "bg-accent/70")}
               style={{ height: b ? `${Math.max(6, (b / max) * 100)}%` : "2px", opacity: b ? 1 : 0.25, ["--d" as string]: `${i * 25}ms` }} />
           </div>
         ))}
         <span aria-hidden className="absolute inset-y-0 w-px border-l border-dashed border-ink" style={{ left: `${threshold * 100}%` }} />
       </div>
-      <div className="mt-2 flex justify-between font-mono text-[11px] text-muted">
+      <div className="mt-2 flex justify-between text-xs text-muted">
         <span>0%</span><span>line {(threshold * 100).toFixed(1)}%</span><span>100%</span>
       </div>
     </div>
@@ -141,14 +141,14 @@ function CsvUpload({ onOpen }: { onOpen: (row: BatchRow) => void }) {
 
   return (
     <div className="space-y-4">
-      <div className="grid gap-4 lg:grid-cols-[1.35fr_1fr]">
+      <div className="cascade grid gap-4 lg:grid-cols-[1.35fr_1fr]">
         <Widget aria-labelledby="up-h">
           <h2 id="up-h" className="text-base font-semibold">Upload readings</h2>
           <div
             onDragOver={(e) => { e.preventDefault(); setDrag(true); }}
             onDragLeave={() => setDrag(false)}
             onDrop={onDrop}
-            className={cx("mt-4 flex flex-col items-center gap-3 rounded-3xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-150", drag ? "border-ink bg-ground" : "border-hairline")}
+            className={cx("mt-4 flex flex-col items-center gap-3 rounded-xl border-2 border-dashed px-6 py-10 text-center transition-colors duration-150", drag ? "border-accent bg-accent-soft" : "border-hairline")}
           >
             <FileUp aria-hidden size={32} strokeWidth={1.5} className={cx("transition-transform duration-300", drag ? "-translate-y-1 scale-110" : "text-muted")} />
             <p className="font-medium">Drop a CSV file here</p>
@@ -194,41 +194,41 @@ function CsvUpload({ onOpen }: { onOpen: (row: BatchRow) => void }) {
           </div>
 
           {res.errors.length > 0 && (
-            <div className="mt-5 rounded-2xl bg-watch-soft p-4 text-sm text-watch">
+            <div className="mt-5 rounded-lg bg-watch-soft p-4 text-sm text-watch">
               <p className="font-semibold">{res.errors.length} row{res.errors.length > 1 ? "s" : ""} not scored</p>
               <ul className="mt-2 space-y-1">{res.errors.slice(0, 8).map((e) => <li key={e.line}>Line {e.line}: {e.message}</li>)}</ul>
             </div>
           )}
 
           {res.results.length > 0 && (
-            <div className="mt-6 rounded-3xl bg-ground p-5">
+            <div className="mt-6 rounded-xl bg-ground p-5">
               <Label className="mb-3">How the file&apos;s machines spread across risk</Label>
               <Distribution rows={res.results} threshold={res.results[0].result.threshold} />
             </div>
           )}
 
           <div className="mt-5 flex flex-wrap items-center gap-3">
-            <div role="group" aria-label="Show" className="inline-flex rounded-full bg-ground p-1">
+            <div role="group" aria-label="Show" className="inline-flex rounded-lg bg-hairline/70 p-1">
               {([["all", `All ${res.results.length}`], ["flagged", `Flagged ${res.summary.flagged}`], ["ok", `OK ${res.summary.valid - res.summary.flagged}`]] as const).map(([id, l]) => (
                 <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}
-                  className={cx("min-h-9 rounded-full px-3.5 text-xs font-medium transition-colors", filter === id ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-hairline")}>{l}</button>
+                  className={cx("min-h-9 rounded-lg px-3.5 text-xs font-medium transition-colors", filter === id ? "bg-panel text-ink shadow-sm" : "text-muted hover:text-ink")}>{l}</button>
               ))}
             </div>
             <label className="relative min-w-0 flex-1 sm:max-w-64">
               <span className="sr-only">Search by product ID or line</span>
               <Search aria-hidden size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
               <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Product ID or line"
-                className="h-10 w-full rounded-full bg-ground pl-10 pr-4 text-sm outline-none placeholder:text-muted focus:ring-2 focus:ring-ink" />
+                className="h-10 w-full rounded-lg border border-hairline bg-panel pl-10 pr-4 text-sm outline-none transition-[border-color,box-shadow] duration-150 placeholder:text-muted focus:border-accent focus:ring-4 focus:ring-accent/15" />
             </label>
             <button type="button" onClick={() => setSort(sort === "risk" ? "line" : "risk")}
-              className="min-h-9 rounded-full px-3 text-xs font-medium text-ink-2 hover:bg-ground">
+              className="min-h-9 rounded-lg px-3 text-xs font-medium text-ink-2 hover:bg-ground">
               Sorted by {sort === "risk" ? "risk, highest first" : "file order"}
             </button>
           </div>
 
           <div className="mt-3 overflow-x-auto">
             <table className="w-full min-w-[900px] text-left text-sm">
-              <thead><tr className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+              <thead><tr className="text-xs text-muted">
                 {["Line", "Product ID", "Type", "Air K", "Process K", "rpm", "Torque", "Wear", "Failure probability", "Result", ""].map((h) => <th key={h} scope="col" className="px-2 py-2 font-medium">{h}</th>)}
               </tr></thead>
               <tbody>

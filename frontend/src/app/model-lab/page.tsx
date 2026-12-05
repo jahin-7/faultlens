@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { CountingNumber } from "@/components/DotMatrix";
+import { CountingNumber } from "@/components/Gauge";
 import { Button, ErrorNote, Label, ModelTag, PageHeader, Skeleton, Widget, cx, fmt } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
@@ -20,7 +20,7 @@ const FEATURE_NAMES: Record<string, string> = {
 function Bar({ value, max = 1, tone = "ink", delay = 0 }: { value: number; max?: number; tone?: "ink" | "signal" | "muted"; delay?: number }) {
   return (
     <div aria-hidden className="h-1.5 overflow-hidden rounded-full bg-hairline">
-      <div className={cx("anim-grow-x h-full rounded-full", tone === "ink" ? "bg-ink" : tone === "signal" ? "bg-signal" : "bg-faint")}
+      <div className={cx("anim-grow-x h-full rounded-full", tone === "ink" ? "bg-accent" : tone === "signal" ? "bg-signal" : "bg-faint")}
         style={{ width: `${Math.max(1, (value / max) * 100)}%`, ["--d" as string]: `${delay}ms` }} />
     </div>
   );
@@ -33,10 +33,10 @@ export default function ModelLabPage() {
     <div className="space-y-6">
       <PageHeader title="Model Lab" sub="How the trained models were chosen and how they did on data they never saw. Every number is read from the exported evaluation files."
         aside={<ModelTag version={metrics.data?.model_version} />} />
-      <div role="tablist" aria-label="Model" className="grid grid-cols-2 gap-1 rounded-3xl bg-panel p-1 sm:inline-flex sm:rounded-full">
+      <div role="tablist" aria-label="Model" className="grid grid-cols-2 gap-1 rounded-lg bg-hairline/70 p-1 sm:inline-flex">
         {([["ai4i", "Machine snapshot model"], ["telemetry", "Telemetry 24 h model"]] as const).map(([id, label]) => (
           <button key={id} role="tab" type="button" aria-selected={tab === id} onClick={() => setTab(id)}
-            className={cx("min-h-10 rounded-full px-3 text-sm font-medium leading-tight transition-colors sm:px-5", tab === id ? "bg-ink text-on-ink" : "text-ink-2 hover:bg-ground")}>{label}</button>
+            className={cx("min-h-10 rounded-lg px-3 text-sm font-medium leading-tight transition-colors sm:px-5", tab === id ? "bg-panel text-ink shadow-sm" : "text-muted hover:text-ink")}>{label}</button>
         ))}
       </div>
       <div key={tab} className="anim-rise">{tab === "ai4i" ? <Ai4i state={metrics} /> : <Telemetry />}</div>
@@ -57,7 +57,7 @@ function Ai4i({ state }: { state: { data: ModelMetrics | null; error: string | n
     <div className="space-y-4">
       <Widget dark aria-labelledby="sum-h" className="p-8">
         <h2 id="sum-h" className="max-w-[34ch] text-2xl font-semibold leading-snug tracking-[-0.01em]">
-          On {fmt(m.dataset.test_rows)} records it had never seen, the model caught <span className="text-white underline decoration-signal decoration-4 underline-offset-4">{tp} of {tp + fn} failures</span> with {fp} false alarms.
+          On {fmt(m.dataset.test_rows)} records it had never seen, the model caught <span className="text-ink underline decoration-signal decoration-4 underline-offset-4">{tp} of {tp + fn} failures</span> with {fp} false alarms.
         </h2>
         <div className="mt-8 grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
           {METRIC_NAMES.map(([k, name], i) => {
@@ -67,18 +67,18 @@ function Ai4i({ state }: { state: { data: ModelMetrics | null; error: string | n
             return (
               <div key={k} className="anim-rise" style={{ ["--d" as string]: `${i * 80}ms` }}>
                 <Label dark>{name}</Label>
-                <CountingNumber value={c.point} digits={brier ? 4 : 3} className="mt-2 text-[2rem] text-white" />
-                <p className="mt-1 font-mono text-[11px] text-night-muted">95% CI {c.ci95_low.toFixed(brier ? 4 : 3)}–{c.ci95_high.toFixed(brier ? 4 : 3)}</p>
+                <CountingNumber value={c.point} digits={brier ? 4 : 3} className="mt-2 text-[2rem] text-ink" />
+                <p className="mt-1 text-xs text-muted">95% CI {c.ci95_low.toFixed(brier ? 4 : 3)}–{c.ci95_high.toFixed(brier ? 4 : 3)}</p>
               </div>
             );
           })}
         </div>
-        <p className="mt-8 max-w-[62ch] text-sm leading-relaxed text-night-muted">
+        <p className="mt-8 max-w-[62ch] text-sm leading-relaxed text-muted">
           {m.model_name} · threshold {(m.threshold * 100).toFixed(1)}% · trained {m.trained_at_utc.slice(0, 10)}. {m.dataset.name}: {m.dataset.note}
         </p>
       </Widget>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="cascade grid gap-4 lg:grid-cols-2">
         <Widget aria-labelledby="cm-h">
           <Label id="cm-h">Confusion matrix · held-out test</Label>
           <div className="mt-4 grid grid-cols-[6.5rem_1fr_1fr] gap-2 text-sm">
@@ -87,14 +87,14 @@ function Ai4i({ state }: { state: { data: ModelMetrics | null; error: string | n
             <span className="text-center text-xs text-muted">Predicted failure</span>
             {[
               ["Actually OK", tn, "correct", "bg-ground", fp, "false alarms", "bg-watch-soft"],
-              ["Actually failed", fn, "missed", "bg-signal-soft", tp, "caught", "bg-ink text-on-ink"],
+              ["Actually failed", fn, "missed", "bg-signal-soft", tp, "caught", "bg-accent text-on-accent"],
             ].map(([row, a, al, ac, b, bl, bc], r) => (
               <div key={row as string} className="contents">
                 <span className="self-center text-xs text-muted">{row}</span>
                 {[[a, al, ac], [b, bl, bc]].map(([n, l, c], j) => (
-                  <div key={j} className={cx("anim-pop rounded-3xl py-5 text-center", c as string)} style={{ ["--d" as string]: `${(r * 2 + j) * 120}ms` }}>
+                  <div key={j} className={cx("anim-pop rounded-xl py-5 text-center", c as string)} style={{ ["--d" as string]: `${(r * 2 + j) * 120}ms` }}>
                     <CountingNumber value={n as number} digits={0} className="text-3xl" />
-                    <p className="mt-1 text-xs opacity-70">{l}</p>
+                    <p className="mt-1 text-xs opacity-90">{l}</p>
                   </div>
                 ))}
               </div>
@@ -116,7 +116,7 @@ function Ai4i({ state }: { state: { data: ModelMetrics | null; error: string | n
         </Widget>
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
+      <div className="cascade grid gap-4 lg:grid-cols-[1.3fr_1fr]">
         <Widget aria-labelledby="cv-h">
           <Label id="cv-h">Candidate comparison · out-of-fold PR-AUC, 5-fold CV</Label>
           <ul className="mt-4 space-y-2.5">
@@ -148,7 +148,7 @@ function Ai4i({ state }: { state: { data: ModelMetrics | null; error: string | n
         <Label id="ver-h">Version history · same test set</Label>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full min-w-[560px] text-left text-sm">
-            <thead><tr className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted">
+            <thead><tr className="text-xs text-muted">
               {["Version", "Model", "Caught", "False alarms", "Precision", "PR-AUC"].map((h) => <th key={h} scope="col" className="py-2 pr-3 font-medium">{h}</th>)}
             </tr></thead>
             <tbody>
@@ -184,26 +184,26 @@ function Telemetry() {
         <h2 id="tel-h" className="max-w-[36ch] text-2xl font-semibold leading-snug tracking-[-0.01em]">
           Over two months of unseen telemetry it warned within 24 hours before {Math.round(d.test_event_recall_24h * d.test_failure_events)} of {d.test_failure_events} failures.
         </h2>
-        <p className="mt-4 max-w-[70ch] rounded-2xl bg-night-2 px-4 py-3 text-sm text-night-muted">
+        <p className="mt-4 max-w-[70ch] rounded-lg bg-ground px-4 py-3 text-sm text-muted">
           <span className="font-semibold text-signal">Read as an upper bound.</span> {d.interpretation_note}
         </p>
         <div className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
           {[["PR-AUC", d.test_metrics.average_precision, ci.average_precision], ["Precision", d.test_metrics.precision, ci.precision], ["Recall (rows)", d.test_metrics.recall, ci.recall]].map(([n, v, c], i) => (
             <div key={n as string} className="anim-rise" style={{ ["--d" as string]: `${i * 80}ms` }}>
               <Label dark>{n as string}</Label>
-              <CountingNumber value={v as number} digits={3} className="mt-2 text-[2rem] text-white" />
-              <p className="mt-1 font-mono text-[11px] text-night-muted">95% CI {(c as { ci95_low: number }).ci95_low.toFixed(3)}–{(c as { ci95_high: number }).ci95_high.toFixed(3)}</p>
+              <CountingNumber value={v as number} digits={3} className="mt-2 text-[2rem] text-ink" />
+              <p className="mt-1 text-xs text-muted">95% CI {(c as { ci95_low: number }).ci95_low.toFixed(3)}–{(c as { ci95_high: number }).ci95_high.toFixed(3)}</p>
             </div>
           ))}
           <div className="anim-rise" style={{ ["--d" as string]: "240ms" }}>
             <Label dark>False alerts / machine-week</Label>
-            <CountingNumber value={d.test_false_alerts_per_machine_week} digits={2} className="mt-2 text-[2rem] text-white" />
-            <p className="mt-1 font-mono text-[11px] text-night-muted">{fmt(fp)} of {fmt(tn + fp)} rows · {fn} missed · {fmt(tp)} caught</p>
+            <CountingNumber value={d.test_false_alerts_per_machine_week} digits={2} className="mt-2 text-[2rem] text-ink" />
+            <p className="mt-1 text-xs text-muted">{fmt(fp)} of {fmt(tn + fp)} rows · {fn} missed · {fmt(tp)} caught</p>
           </div>
         </div>
-        <p className="mt-8 max-w-[62ch] text-sm leading-relaxed text-night-muted">{d.model_version} · {d.model_name} · {d.task}</p>
+        <p className="mt-8 max-w-[62ch] text-sm leading-relaxed text-muted">{d.model_version} · {d.model_name} · {d.task}</p>
       </Widget>
-      <div className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <div className="cascade grid gap-4 lg:grid-cols-[1.4fr_1fr]">
         <Widget aria-labelledby="abl-h">
           <Label id="abl-h">Why so high? Validation PR-AUC by input group</Label>
           <ul className="mt-4 space-y-3">
