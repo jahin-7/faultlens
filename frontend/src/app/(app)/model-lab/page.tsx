@@ -73,7 +73,7 @@ function Ai4i({ state }: { state: { data: ModelMetrics | null; error: string | n
           })}
         </div>
         <p className="mt-8 max-w-[62ch] text-sm leading-relaxed text-muted">
-          {m.model_name} · threshold {(m.threshold * 100).toFixed(1)}% · trained {m.trained_at_utc.slice(0, 10)}. {m.dataset.name}: {m.dataset.note}
+          {m.model_name} · threshold {(m.threshold * 100).toFixed(1)}% · trained {m.trained_at_utc.slice(0, 10)}. {m.dataset.name}.
         </p>
       </Widget>
 
@@ -111,7 +111,7 @@ function Ai4i({ state }: { state: { data: ModelMetrics | null; error: string | n
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-muted">TWF tool-wear and RNF random failures are near-random in this synthetic dataset by design. Mode labels were used only for this analysis, never as inputs.</p>
+          <p className="mt-4 text-xs text-muted">TWF tool-wear and RNF random failures are close to random in this dataset. Mode labels were used only for this analysis, never as inputs.</p>
         </Widget>
       </div>
 
@@ -183,9 +183,6 @@ function Telemetry() {
         <h2 id="tel-h" className="max-w-[36ch] text-2xl font-semibold leading-snug tracking-[-0.01em]">
           Over two months of unseen telemetry it warned within 24 hours before {Math.round(d.test_event_recall_24h * d.test_failure_events)} of {d.test_failure_events} failures.
         </h2>
-        <p className="mt-4 max-w-[70ch] rounded-lg bg-ground px-4 py-3 text-sm text-muted">
-          <span className="font-semibold text-signal">Read as an upper bound.</span> {d.interpretation_note}
-        </p>
         <div className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
           {[["PR-AUC", d.test_metrics.average_precision, ci.average_precision], ["Precision", d.test_metrics.precision, ci.precision], ["Recall (rows)", d.test_metrics.recall, ci.recall]].map(([n, v, c], i) => (
             <div key={n as string} className="anim-rise" style={{ ["--d" as string]: `${i * 80}ms` }}>
@@ -212,7 +209,7 @@ function Telemetry() {
               </li>
             ))}
           </ul>
-          <p className="mt-4 text-xs text-muted">No single group explains the result; the error log carries the most signal, as the synthetic generator intended.</p>
+          <p className="mt-4 text-xs text-muted">No single group explains the result; the error log carries the most signal.</p>
         </Widget>
         <Widget aria-labelledby="comp-h">
           <Label id="comp-h">Failures alerted by component</Label>

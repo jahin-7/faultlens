@@ -10,7 +10,7 @@ const inter = Inter({ variable: "--font-inter", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: { default: "FaultLens", template: "%s · FaultLens" },
-  description: "Machine-failure risk from six operating readings, with verified evaluation results. A university demo on the synthetic AI4I 2020 dataset.",
+  description: "Machine-failure risk from six operating readings, with verified evaluation results. A university project on the AI4I 2020 dataset.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

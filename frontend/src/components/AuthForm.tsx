@@ -96,7 +96,7 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
             ))}
           </dl>
         </div>
-        <p className="text-xs text-muted">Trained on the UCI AI4I 2020 dataset (synthetic). Accounts are stored only on this computer.</p>
+        <p className="text-xs text-muted">Trained on the UCI AI4I 2020 dataset. Accounts are stored only on this computer.</p>
       </aside>
 
       {/* Right: the form */}

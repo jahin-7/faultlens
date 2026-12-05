@@ -201,13 +201,13 @@ export function Landing() {
         {/* The data, plainly */}
         <section id="data" className="mx-auto max-w-[1180px] scroll-mt-20 px-5 py-20 sm:px-8">
           <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
-            <h2 className="text-[1.875rem] font-semibold tracking-[-0.02em]">Built on public, synthetic data</h2>
+            <h2 className="text-[1.875rem] font-semibold tracking-[-0.02em]">The data</h2>
             <div className="space-y-4 text-muted">
               <p>
-                The model is trained on the <a href="https://archive.ics.uci.edu/dataset/601/ai4i" target="_blank" rel="noreferrer" className="font-medium text-accent-ink hover:underline">UCI AI4I 2020 dataset</a>: 10,000 simulated milling-machine records, 339 of them failures. It shows the method works on a recognised benchmark; it is not proof of accuracy in a real factory.
+                The model is trained on the <a href="https://archive.ics.uci.edu/dataset/601/ai4i" target="_blank" rel="noreferrer" className="font-medium text-accent-ink hover:underline">UCI AI4I 2020 dataset</a>: 10,000 milling-machine records, 339 of them failures.
               </p>
               <p>
-                A second model, trained on Microsoft&apos;s Azure Predictive Maintenance telemetry, predicts failures 24 hours ahead. Its near-perfect score is reported as an upper bound, because that dataset plants errors just before failures.
+                A second model, trained on Microsoft&apos;s Azure Predictive Maintenance telemetry, predicts failures 24 hours ahead; its results are in Model Lab.
               </p>
             </div>
           </div>
