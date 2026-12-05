@@ -139,6 +139,31 @@ def login(body: LoginRequest, request: Request, response: Response):
     return User(id=row["id"], name=row["name"], email=row["email"])
 
 
+DEMO_EMAIL = "demo@faultlens.local"
+DEMO_NAME = "Demo user"
+
+
+@router.post("/demo", response_model=User)
+def demo(request: Request, response: Response):
+    """One-click sign-in to a shared local demo account, for live demos.
+
+    The account's password is random and never shown, so the only way in is this endpoint.
+    Turn it off with FAULTLENS_DEMO_LOGIN=0.
+    """
+    if os.getenv("FAULTLENS_DEMO_LOGIN", "1").strip() == "0":
+        raise HTTPException(status_code=404, detail="The demo account is turned off.")
+    with connect() as conn:
+        row = conn.execute("SELECT id FROM users WHERE email = ?", (DEMO_EMAIL,)).fetchone()
+        if row is None:
+            cur = conn.execute("INSERT INTO users (email, name, password_hash, created_at) VALUES (?, ?, ?, ?)",
+                               (DEMO_EMAIL, DEMO_NAME, hash_password(secrets.token_urlsafe(32)), now_iso()))
+            user_id = int(cur.lastrowid)
+        else:
+            user_id = int(row["id"])
+    _start_session(request, response, user_id)
+    return User(id=user_id, name=DEMO_NAME, email=DEMO_EMAIL)
+
+
 @router.post("/logout", status_code=204)
 def logout(response: Response, fl_session: Optional[str] = Cookie(default=None)):
     if fl_session:

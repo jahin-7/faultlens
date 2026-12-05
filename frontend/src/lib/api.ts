@@ -79,6 +79,7 @@ export const api = {
   signup: (name: string, email: string, password: string) => request<User>("/auth/signup", json({ name, email, password })),
   login: (email: string, password: string) => request<User>("/auth/login", json({ email, password })),
   logout: () => request<void>("/auth/logout", { method: "POST" }),
+  demo: () => request<User>("/auth/demo", { method: "POST" }),
   history: () => request<HistoryItem[]>("/history"),
   deleteHistory: (id: number) => request<void>(`/history/${id}`, { method: "DELETE" }),
   chat: (messages: ChatMessage[], page?: string) => request<ChatReply>("/chat", json({ messages, page })),

@@ -3,7 +3,7 @@
 Machine-failure risk from six operating readings, with verified evaluation results. A university demo built on the synthetic UCI AI4I 2020 dataset — not a validated industrial safety system.
 
 - `backend/` — FastAPI: trained model (faultlens-0.3.0), predictions (one machine or CSV), verified metrics, demo accounts and saved history (local SQLite), Ask FaultLens assistant (Groq, OpenAI-compatible; grounded in the model's own files).
-- `frontend/` — Next.js 16 app: Overview, Machines, Analyze data (manual entry, then CSV), Simulator (demo rules only), Alerts (sample), Model Lab, History, sign in.
+- `frontend/` — Next.js 16 app: a public landing page and sign-in/sign-up at `/`, then the dashboard behind sign-in: Overview (`/overview`), Machines, Analyze data (manual entry, then CSV), Simulator (demo rules only), Alerts (sample), Model Lab, History.
 - `ml/` — exported Kaggle artifacts and the reference-ranges script. `notebooks/` — the Kaggle training notebooks (v1–v3, telemetry).
 
 ## Run it locally
@@ -30,6 +30,10 @@ cd frontend && openssl req -x509 -newkey rsa:2048 -nodes -days 365 -keyout certi
 The frontend proxies `/api/*` to `http://127.0.0.1:8000` (override with `FAULTLENS_API_URL`).
 
 The trained model (`ml/artifacts/ai4i/faultlens_model.joblib`, scikit-learn 1.6.1) is included, so the app runs straight after cloning. Install the pinned `requirements.txt`; a different scikit-learn version may refuse to load it.
+
+## Demo account
+
+The sign-in page has a **Use demo account** button that signs into a shared local account (`demo@faultlens.local`) with no password; its real password is random and never shown. Turn it off with `FAULTLENS_DEMO_LOGIN=0` in `backend/.env`.
 
 ## Security and secrets
 

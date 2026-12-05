@@ -116,3 +116,18 @@ def test_session_cookie_is_secure_over_https_proxy():
     assert "secure" in cookie and "httponly" in cookie and "samesite=lax" in cookie
     plain = TestClient(app).post("/auth/signup", json={"name": "P", "email": "plain@example.com", "password": "correct-horse"})
     assert "secure" not in plain.headers["set-cookie"].lower()
+
+
+def test_demo_account_signs_in_and_is_reused():
+    client = TestClient(app)
+    first = client.post("/auth/demo")
+    assert first.status_code == 200
+    assert client.get("/auth/me").json()["email"] == "demo@faultlens.local"
+    client.post("/auth/logout")
+    assert client.post("/auth/demo").json()["id"] == first.json()["id"]
+
+
+def test_demo_account_can_be_turned_off(monkeypatch):
+    client = TestClient(app)
+    monkeypatch.setenv("FAULTLENS_DEMO_LOGIN", "0")
+    assert client.post("/auth/demo").status_code == 404
