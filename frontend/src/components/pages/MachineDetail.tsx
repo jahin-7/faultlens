@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Server } from "lucide-react";
 import Link from "next/link";
 import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useState } from "react";
@@ -8,11 +8,11 @@ import { useState } from "react";
 import { RangeBar } from "@/components/bars";
 import { CountingNumber, RiskGauge } from "@/components/Gauge";
 import { PhysicsChecks } from "@/components/PhysicsChecks";
-import { Button, ErrorNote, Label, PageHeader, Skeleton, StatusPill, Widget, cx, fmt, statusFor } from "@/components/ui";
+import { Button, ButtonLink, EmptyState, ErrorNote, Label, PageHeader, Skeleton, StatusPill, Widget, cx, fmt, statusFor } from "@/components/ui";
 import { api } from "@/lib/api";
 import { DEMO_ALERTS } from "@/lib/demo";
 import { useFleet } from "@/lib/fleet";
-import { useApi } from "@/lib/hooks";
+import { useApi, useIsDemo } from "@/lib/hooks";
 
 const FIELDS = [
   { key: "air_temperature_k", label: "Air temperature", unit: "K", digits: 1 },
@@ -28,7 +28,7 @@ const SERIES = [
   { id: "airK", label: "Air temp.", unit: "K", limit: null },
 ] as const;
 
-export function MachineDetail({ id }: { id: string }) {
+function MachineDetailContent({ id }: { id: string }) {
   const fleet = useFleet();
   const reference = useApi(api.reference);
   const [series, setSeries] = useState<(typeof SERIES)[number]["id"]>("wear");
@@ -143,5 +143,16 @@ export function MachineDetail({ id }: { id: string }) {
         </div>
       </div>
     </div>
+  );
+}
+
+/** Only the demo account has the sample machines; anyone else gets a not-found card. */
+export function MachineDetail({ id }: { id: string }) {
+  if (useIsDemo()) return <MachineDetailContent id={id} />;
+  return (
+    <EmptyState icon={<Server aria-hidden size={22} />} title="Machine not found"
+      actions={<ButtonLink href="/machines" variant="light">Back to Machines</ButtonLink>}>
+      {id} isn&apos;t one of this account&apos;s machines.
+    </EmptyState>
   );
 }

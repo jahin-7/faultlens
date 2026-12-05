@@ -155,6 +155,8 @@ export interface User {
   id: number;
   name: string;
   email: string;
+  /** The shared demo account, which sees the sample fleet and alerts. */
+  demo?: boolean;
 }
 
 export interface HistoryItem {

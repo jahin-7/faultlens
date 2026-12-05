@@ -16,6 +16,8 @@ from pydantic import BaseModel, Field, field_validator
 from .db import connect, now_iso
 
 SESSION_COOKIE = "fl_session"
+DEMO_EMAIL = "demo@faultlens.local"
+DEMO_NAME = "Demo user"
 SESSION_DAYS = 7
 EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 # PBKDF2 rather than scrypt: macOS's system Python is built without hashlib.scrypt.
@@ -55,6 +57,8 @@ class User(BaseModel):
     id: int
     name: str
     email: str
+    # The shared demo account sees the sample fleet and alerts; real accounts start empty.
+    demo: bool = False
 
 
 def hash_password(password: str) -> str:
@@ -106,7 +110,7 @@ def current_user(fl_session: Optional[str] = Cookie(default=None)) -> Optional[U
         ).fetchone()
     if row is None or datetime.fromisoformat(row["expires_at"]) < datetime.now(timezone.utc):
         return None
-    return User(id=row["id"], name=row["name"], email=row["email"])
+    return User(id=row["id"], name=row["name"], email=row["email"], demo=row["email"] == DEMO_EMAIL)
 
 
 def require_user(fl_session: Optional[str] = Cookie(default=None)) -> User:
@@ -119,7 +123,7 @@ def require_user(fl_session: Optional[str] = Cookie(default=None)) -> User:
 @router.post("/signup", response_model=User, status_code=201)
 def signup(body: SignupRequest, request: Request, response: Response):
     with connect() as conn:
-        if conn.execute("SELECT 1 FROM users WHERE email = ?", (body.email,)).fetchone():
+        if body.email == DEMO_EMAIL or conn.execute("SELECT 1 FROM users WHERE email = ?", (body.email,)).fetchone():
             raise HTTPException(status_code=409, detail="An account with this email already exists. Sign in instead.")
         cur = conn.execute("INSERT INTO users (email, name, password_hash, created_at) VALUES (?, ?, ?, ?)",
                            (body.email, body.name, hash_password(body.password), now_iso()))
@@ -136,11 +140,7 @@ def login(body: LoginRequest, request: Request, response: Response):
     if row is None or not verify_password(body.password, row["password_hash"]):
         raise HTTPException(status_code=401, detail="Email or password is incorrect.")
     _start_session(request, response, row["id"])
-    return User(id=row["id"], name=row["name"], email=row["email"])
-
-
-DEMO_EMAIL = "demo@faultlens.local"
-DEMO_NAME = "Demo user"
+    return User(id=row["id"], name=row["name"], email=row["email"], demo=row["email"] == DEMO_EMAIL)
 
 
 @router.post("/demo", response_model=User)
@@ -161,7 +161,7 @@ def demo(request: Request, response: Response):
         else:
             user_id = int(row["id"])
     _start_session(request, response, user_id)
-    return User(id=user_id, name=DEMO_NAME, email=DEMO_EMAIL)
+    return User(id=user_id, name=DEMO_NAME, email=DEMO_EMAIL, demo=True)
 
 
 @router.post("/logout", status_code=204)

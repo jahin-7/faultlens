@@ -101,6 +101,18 @@ export function Button({
   );
 }
 
+/** A page with nothing in it yet: what would be here, and the way to fill it. */
+export function EmptyState({ icon, title, children, actions }: { icon: ReactNode; title: string; children: ReactNode; actions?: ReactNode }) {
+  return (
+    <Widget className="anim-rise flex flex-col items-center px-6 py-16 text-center">
+      <span className="anim-pop grid size-12 place-items-center rounded-xl bg-accent-soft text-accent-ink" style={{ ["--d" as string]: "120ms" }}>{icon}</span>
+      <h2 className="mt-5 text-lg font-semibold tracking-[-0.01em]">{title}</h2>
+      <p className="mt-1.5 max-w-[42ch] text-sm text-muted">{children}</p>
+      {actions && <div className="mt-6 flex flex-wrap justify-center gap-3">{actions}</div>}
+    </Widget>
+  );
+}
+
 export function ErrorNote({ children }: { children: ReactNode }) {
   return (
     <p role="alert" className="anim-rise rounded-lg border border-signal/20 bg-signal-soft px-4 py-3 text-sm text-signal">

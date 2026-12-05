@@ -1,16 +1,17 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Bell } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
-import { PageHeader, Widget, cx } from "@/components/ui";
+import { EmptyState, PageHeader, Widget, cx } from "@/components/ui";
 import { DEMO_ALERTS, type AlertSeverity } from "@/lib/demo";
+import { useIsDemo } from "@/lib/hooks";
 
 const LEVELS: ("All" | AlertSeverity)[] = ["All", "Critical", "High", "Moderate", "Low"];
 const DOT: Record<AlertSeverity, string> = { Critical: "anim-pulse bg-signal", High: "bg-accent", Moderate: "bg-muted", Low: "bg-faint" };
 
-export default function AlertsPage() {
+function AlertsContent() {
   const [level, setLevel] = useState<(typeof LEVELS)[number]>("All");
   const alerts = DEMO_ALERTS.filter((a) => level === "All" || a.severity === level);
   return (
@@ -50,6 +51,18 @@ export default function AlertsPage() {
           {alerts.length === 0 && <li className="p-8 text-center text-muted">No {level.toLowerCase()} alerts in the sample.</li>}
         </ul>
       </Widget>
+    </div>
+  );
+}
+
+export default function AlertsPage() {
+  if (useIsDemo()) return <AlertsContent />;
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Alerts" sub="Machines that cross the decision line appear here." />
+      <EmptyState icon={<Bell aria-hidden size={22} />} title="No alerts">
+        You&apos;ll see an alert when a machine you monitor passes the 48.2% decision line. Nothing has yet.
+      </EmptyState>
     </div>
   );
 }

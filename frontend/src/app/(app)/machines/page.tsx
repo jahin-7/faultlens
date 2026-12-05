@@ -1,12 +1,13 @@
 "use client";
 
-import { Search } from "lucide-react";
+import { ArrowRight, Search, Server } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
 import { ProbabilityBar } from "@/components/bars";
-import { Button, ErrorNote, PageHeader, Skeleton, StatusPill, Widget, cx, fmt, statusFor, type Status } from "@/components/ui";
+import { Button, ButtonLink, EmptyState, ErrorNote, PageHeader, Skeleton, StatusPill, Widget, cx, fmt, statusFor, type Status } from "@/components/ui";
 import { useFleet } from "@/lib/fleet";
+import { useIsDemo } from "@/lib/hooks";
 
 const FILTERS: { id: "all" | Status; label: string }[] = [
   { id: "all", label: "All" },
@@ -15,7 +16,7 @@ const FILTERS: { id: "all" | Status; label: string }[] = [
   { id: "clear", label: "Clear" },
 ];
 
-export default function MachinesPage() {
+function MachinesContent() {
   const fleet = useFleet();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | Status>("all");
@@ -104,6 +105,19 @@ export default function MachinesPage() {
           </table>
         </Widget>
       )}
+    </div>
+  );
+}
+
+export default function MachinesPage() {
+  if (useIsDemo()) return <MachinesContent />;
+  return (
+    <div className="space-y-6">
+      <PageHeader title="Machines" sub="Machines your account monitors appear here." />
+      <EmptyState icon={<Server aria-hidden size={22} />} title="No machines yet"
+        actions={<ButtonLink href="/analyze">Check a machine <ArrowRight aria-hidden size={16} /></ButtonLink>}>
+        This account isn&apos;t monitoring any machines. Score readings in Analyze data to see a machine&apos;s risk.
+      </EmptyState>
     </div>
   );
 }

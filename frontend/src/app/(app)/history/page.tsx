@@ -77,7 +77,7 @@ export default function HistoryPage() {
   const { user, ready } = useAuth();
   return (
     <div className="space-y-6">
-      <PageHeader title="History" sub="Your saved predictions, stored in the local demo database." />
+      <PageHeader title="History" sub="Your saved predictions, stored on this computer." />
       {!ready ? <Skeleton className="h-60" /> : user ? <Signed /> : (
         <Widget className="flex flex-col items-start gap-4 p-8">
           <Label>Signed out</Label>

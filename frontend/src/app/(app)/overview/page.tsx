@@ -1,17 +1,18 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, ScanSearch } from "lucide-react";
 import Link from "next/link";
 
 import { ColumnBars, ProbabilityBar } from "@/components/bars";
 import { CountingNumber, RiskGauge } from "@/components/Gauge";
-import { Button, ButtonLink, ErrorNote, Label, PageHeader, Skeleton, StatusPill, Widget, statusFor } from "@/components/ui";
+import { Button, ButtonLink, EmptyState, ErrorNote, Label, PageHeader, Skeleton, StatusPill, Widget, statusFor } from "@/components/ui";
 import { DEMO_ALERTS } from "@/lib/demo";
 import { useFleet } from "@/lib/fleet";
+import { useAuth, useIsDemo } from "@/lib/hooks";
 
 const SEVERITY_DOT: Record<string, string> = { Critical: "bg-signal", High: "bg-watch", Moderate: "bg-accent", Low: "bg-faint" };
 
-export default function OverviewPage() {
+function OverviewContent() {
   const fleet = useFleet();
   const machines = fleet.data ?? [];
   const threshold = machines[0]?.prediction.threshold ?? 0.482;
@@ -152,6 +153,22 @@ export default function OverviewPage() {
           </Widget>
         </div>
       )}
+    </div>
+  );
+}
+
+/** The demo account sees the sample fleet; a new account starts empty. */
+export default function OverviewPage() {
+  const demo = useIsDemo();
+  const { user } = useAuth();
+  if (demo) return <OverviewContent />;
+  return (
+    <div className="space-y-6">
+      <PageHeader title={`Welcome, ${user?.name.split(" ")[0] ?? "there"}`} sub="Your account is new, so there is nothing to rank yet." />
+      <EmptyState icon={<ScanSearch aria-hidden size={22} />} title="No machines yet"
+        actions={<><ButtonLink href="/analyze">Check a machine <ArrowRight aria-hidden size={16} /></ButtonLink><ButtonLink href="/model-lab" variant="light">See how the model was tested</ButtonLink></>}>
+        Enter one machine&apos;s six readings or upload a CSV of many. Every check you save is kept in History.
+      </EmptyState>
     </div>
   );
 }

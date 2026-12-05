@@ -50,3 +50,8 @@ export const AuthContext = createContext<AuthState>({ user: null, ready: false, 
 export function useAuth() {
   return useContext(AuthContext);
 }
+
+/** True for the shared demo account, the only one that sees the sample fleet and alerts. */
+export function useIsDemo() {
+  return useContext(AuthContext).user?.demo === true;
+}

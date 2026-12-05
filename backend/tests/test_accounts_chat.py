@@ -122,7 +122,8 @@ def test_demo_account_signs_in_and_is_reused():
     client = TestClient(app)
     first = client.post("/auth/demo")
     assert first.status_code == 200
-    assert client.get("/auth/me").json()["email"] == "demo@faultlens.local"
+    me = client.get("/auth/me").json()
+    assert me["email"] == "demo@faultlens.local" and me["demo"] is True
     client.post("/auth/logout")
     assert client.post("/auth/demo").json()["id"] == first.json()["id"]
 
@@ -131,3 +132,10 @@ def test_demo_account_can_be_turned_off(monkeypatch):
     client = TestClient(app)
     monkeypatch.setenv("FAULTLENS_DEMO_LOGIN", "0")
     assert client.post("/auth/demo").status_code == 404
+
+
+def test_new_accounts_are_not_demo():
+    c = TestClient(app)
+    assert signup(c, "fresh@example.com").json()["demo"] is False
+    assert c.get("/auth/me").json()["demo"] is False
+    assert c.get("/history").json() == []
