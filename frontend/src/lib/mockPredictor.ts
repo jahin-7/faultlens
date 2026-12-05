@@ -74,7 +74,7 @@ export function assess(r: MachineReading): SimAssessment {
   if (power < lo || power > hi) {
     const gap = power < lo ? lo - power : power - hi;
     score += Math.min(RULES.powerMaxPoints, (gap / 1000) * RULES.powerMaxPoints);
-    conditions.push({ label: "Power out of band", reason: `${(power / 1000).toFixed(1)} kW, outside 3.5–9 kW`, severity: "watch" });
+    conditions.push({ label: "Power out of band", reason: `${(power / 1000).toFixed(1)} kW, outside 3.5-9 kW`, severity: "watch" });
     actions.push("Check the drive and spindle for abnormal load.");
   }
   if (diff < RULES.heatGapK && r.rotational_speed_rpm < RULES.heatSpeedRpm) {

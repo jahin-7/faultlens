@@ -1,6 +1,6 @@
 import { cx } from "./ui";
 
-/** Probability on a 0–100% track with the decision line marked; the fill grows in on mount. */
+/** Probability on a 0-100% track with the decision line marked; the fill grows in on mount. */
 export function ProbabilityBar({ value, threshold, className, delay = 0 }: { value: number; threshold: number; className?: string; delay?: number }) {
   const over = value >= threshold;
   return (

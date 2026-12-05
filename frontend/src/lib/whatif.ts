@@ -19,7 +19,7 @@ export interface Fix {
   to: number | ProductType;
   unit: string;
   probability: number;
-  /** Size of the change as a share of the field's range (0–1); 0.5 for a product-type change. */
+  /** Size of the change as a share of the field's range (0-1); 0.5 for a product-type change. */
   effort: number;
 }
 

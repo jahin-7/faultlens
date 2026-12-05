@@ -68,7 +68,7 @@ function Ai4i({ state }: { state: { data: ModelMetrics | null; error: string | n
               <div key={k} className="anim-rise" style={{ ["--d" as string]: `${i * 80}ms` }}>
                 <Label dark>{name}</Label>
                 <CountingNumber value={c.point} digits={brier ? 4 : 3} className="mt-2 text-[2rem] text-ink" />
-                <p className="mt-1 text-xs text-muted">95% CI {c.ci95_low.toFixed(brier ? 4 : 3)}–{c.ci95_high.toFixed(brier ? 4 : 3)}</p>
+                <p className="mt-1 text-xs text-muted">95% CI {c.ci95_low.toFixed(brier ? 4 : 3)}-{c.ci95_high.toFixed(brier ? 4 : 3)}</p>
               </div>
             );
           })}
@@ -192,7 +192,7 @@ function Telemetry() {
             <div key={n as string} className="anim-rise" style={{ ["--d" as string]: `${i * 80}ms` }}>
               <Label dark>{n as string}</Label>
               <CountingNumber value={v as number} digits={3} className="mt-2 text-[2rem] text-ink" />
-              <p className="mt-1 text-xs text-muted">95% CI {(c as { ci95_low: number }).ci95_low.toFixed(3)}–{(c as { ci95_high: number }).ci95_high.toFixed(3)}</p>
+              <p className="mt-1 text-xs text-muted">95% CI {(c as { ci95_low: number }).ci95_low.toFixed(3)}-{(c as { ci95_high: number }).ci95_high.toFixed(3)}</p>
             </div>
           ))}
           <div className="anim-rise" style={{ ["--d" as string]: "240ms" }}>

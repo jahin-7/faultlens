@@ -15,7 +15,7 @@ export default function AlertsPage() {
   const alerts = DEMO_ALERTS.filter((a) => level === "All" || a.severity === level);
   return (
     <div className="space-y-6">
-      <PageHeader title="Alerts" sub="Sample alerts — not connected to real equipment, and nobody is notified." aside={<SimTag>Sample alerts</SimTag>} />
+      <PageHeader title="Alerts" sub="Sample alerts - not connected to real equipment, and nobody is notified." aside={<SimTag>Sample alerts</SimTag>} />
       <div role="group" aria-label="Filter by severity" className="inline-flex flex-wrap rounded-full bg-panel p-1">
         {LEVELS.map((l) => {
           const count = l === "All" ? DEMO_ALERTS.length : DEMO_ALERTS.filter((a) => a.severity === l).length;

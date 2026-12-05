@@ -54,8 +54,8 @@ export interface DemoAlert {
 }
 
 export const DEMO_ALERTS: DemoAlert[] = [
-  { id: "A-108", machineId: "MCH-006", severity: "Critical", condition: "Overstrain risk", detail: "72 Nm at 1,280 rpm on a tool with 150 min of wear — strain at 98% of the type L limit.", time: "08:42" },
-  { id: "A-107", machineId: "MCH-005", severity: "High", condition: "Tool near end of life", detail: "Tool wear reached 225 min, inside the 200–240 min replacement window.", time: "08:10" },
+  { id: "A-108", machineId: "MCH-006", severity: "Critical", condition: "Overstrain risk", detail: "72 Nm at 1,280 rpm on a tool with 150 min of wear - strain at 98% of the type L limit.", time: "08:42" },
+  { id: "A-107", machineId: "MCH-005", severity: "High", condition: "Tool near end of life", detail: "Tool wear reached 225 min, inside the 200-240 min replacement window.", time: "08:10" },
   { id: "A-106", machineId: "MCH-004", severity: "High", condition: "Narrow cooling margin", detail: "Process runs 8.8 K above air at 1,395 rpm, close to the heat-dissipation limit.", time: "07:15" },
   { id: "A-105", machineId: "MCH-006", severity: "Moderate", condition: "Torque trending up", detail: "Torque rose from 59 to 72 Nm over the last 24 readings.", time: "06:02" },
   { id: "A-104", machineId: "MCH-004", severity: "Moderate", condition: "Rising tool wear", detail: "Wear passed 170 min; plan a tool change this shift.", time: "05:58" },

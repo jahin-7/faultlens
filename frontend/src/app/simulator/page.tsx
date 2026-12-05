@@ -37,7 +37,7 @@ export default function SimulatorPage() {
     <div className="space-y-6">
       <PageHeader
         title="Simulator"
-        sub="Explore how readings move a simulated risk index. Illustrative rules only — for real predictions use Analyze data."
+        sub="Explore how readings move a simulated risk index. Illustrative rules only - for real predictions use Analyze data."
         aside={<SimTag>Simulated scoring · not the model</SimTag>}
       />
 
@@ -96,7 +96,7 @@ export default function SimulatorPage() {
               </div>
             </div>
             <p className="text-center text-lg font-semibold">{a.headline}</p>
-            <p className="rounded-lg bg-ground px-4 py-3 text-center text-xs text-ink-2">Simulated assessment — illustrative rules only. No trained ML model is used on this page.</p>
+            <p className="rounded-lg bg-ground px-4 py-3 text-center text-xs text-ink-2">Simulated assessment - illustrative rules only. No trained ML model is used on this page.</p>
           </Widget>
 
           <Widget aria-labelledby="sim-cond">
@@ -127,7 +127,7 @@ export default function SimulatorPage() {
           <ChevronDown aria-hidden size={18} className="text-muted transition-transform duration-200 group-open:rotate-180" />
         </summary>
         <p className="max-w-[70ch] pb-6 text-sm leading-relaxed text-ink-2">
-          Tool wear over 150 min, tool strain near the per-type limit, power outside 3.5–9 kW, and a temperature gap under 8.6 K at low speed each add points; two or more together add a small penalty. Bands 25 / 50 / 75 split Low, Moderate, High and Critical. These rules exist for the demo only and were never trained or validated. To score readings with the trained model, use{" "}
+          Tool wear over 150 min, tool strain near the per-type limit, power outside 3.5-9 kW, and a temperature gap under 8.6 K at low speed each add points; two or more together add a small penalty. Bands 25 / 50 / 75 split Low, Moderate, High and Critical. These rules exist for the demo only and were never trained or validated. To score readings with the trained model, use{" "}
           <Link href="/analyze" className="font-medium underline underline-offset-2">Analyze data</Link>.
         </p>
       </details>

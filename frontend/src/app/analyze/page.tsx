@@ -70,9 +70,9 @@ function Distribution({ rows, threshold }: { rows: BatchRow[]; threshold: number
   return (
     <div>
       <div className="relative flex h-28 items-end gap-1" role="img"
-        aria-label={`Probability distribution: ${bins.map((b, i) => `${i * 5}–${i * 5 + 5}%: ${b}`).join(", ")}`}>
+        aria-label={`Probability distribution: ${bins.map((b, i) => `${i * 5}-${i * 5 + 5}%: ${b}`).join(", ")}`}>
         {bins.map((b, i) => (
-          <div key={i} className="flex h-full flex-1 flex-col justify-end" title={`${i * 5}–${i * 5 + 5}% · ${b} machine${b === 1 ? "" : "s"}`}>
+          <div key={i} className="flex h-full flex-1 flex-col justify-end" title={`${i * 5}-${i * 5 + 5}% · ${b} machine${b === 1 ? "" : "s"}`}>
             <div className={cx("anim-grow-y rounded-t-[4px]", (i + 1) / 20 > threshold ? "bg-signal" : "bg-accent/70")}
               style={{ height: b ? `${Math.max(6, (b / max) * 100)}%` : "2px", opacity: b ? 1 : 0.25, ["--d" as string]: `${i * 25}ms` }} />
           </div>
@@ -167,7 +167,7 @@ function CsvUpload({ onOpen }: { onOpen: (row: BatchRow) => void }) {
           <h2 id="fmt-h" className="text-base font-semibold">File format</h2>
           <p className="mt-1 text-sm text-muted">A header row with these columns (AI4I names or snake_case). Extra columns are ignored.</p>
           <dl className="mt-4 space-y-2 text-sm">
-            {[["Product ID", "optional"], ["Type", "L, M or H"], ["Air temperature [K]", "295–305"], ["Process temperature [K]", "305–314"], ["Rotational speed [rpm]", "1,168–2,886"], ["Torque [Nm]", "3.8–76.6"], ["Tool wear [min]", "0–253"]].map(([k, v]) => (
+            {[["Product ID", "optional"], ["Type", "L, M or H"], ["Air temperature [K]", "295-305"], ["Process temperature [K]", "305-314"], ["Rotational speed [rpm]", "1,168-2,886"], ["Torque [Nm]", "3.8-76.6"], ["Tool wear [min]", "0-253"]].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4"><dt className="font-mono text-[13px]">{k}</dt><dd className="text-muted">{v}</dd></div>
             ))}
           </dl>
@@ -236,7 +236,7 @@ function CsvUpload({ onOpen }: { onOpen: (row: BatchRow) => void }) {
                 {rows.slice(0, 500).map((r, i) => (
                   <tr key={r.line} className="anim-rise border-t border-hairline" style={{ ["--d" as string]: `${Math.min(i, 20) * 40}ms` }}>
                     <td className="px-2 py-2.5 font-mono text-muted">{r.line}</td>
-                    <td className="px-2 py-2.5 font-medium">{r.product_id ?? "—"}</td>
+                    <td className="px-2 py-2.5 font-medium">{r.product_id ?? "-"}</td>
                     <td className="px-2 py-2.5 font-mono">{r.reading.type}</td>
                     <td className="px-2 py-2.5 font-mono">{fmt(r.reading.air_temperature_k, 1)}</td>
                     <td className="px-2 py-2.5 font-mono">{fmt(r.reading.process_temperature_k, 1)}</td>

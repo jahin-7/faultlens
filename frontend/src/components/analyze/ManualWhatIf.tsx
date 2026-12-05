@@ -163,11 +163,11 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
                 </div>
                 <p id={`${f.key}-hint`} className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
                   {bad ? (
-                    <span className="text-signal">Outside the dataset range ({f.min}–{f.max} {f.unit}); the model won&apos;t score it.</span>
+                    <span className="text-signal">Outside the dataset range ({f.min}-{f.max} {f.unit}); the model won&apos;t score it.</span>
                   ) : status && stats ? (
                     <>
                       <span className={cx("rounded-lg px-2 py-0.5 text-xs", status === "Typical" ? "bg-clear-soft text-clear" : "bg-watch-soft text-watch")}>{status}</span>
-                      <span>Typical {fmt(stats.p05, f.digits)}–{fmt(stats.p95, f.digits)} {f.unit}</span>
+                      <span>Typical {fmt(stats.p05, f.digits)}-{fmt(stats.p95, f.digits)} {f.unit}</span>
                     </>
                   ) : null}
                 </p>
@@ -198,7 +198,7 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
                 <Label dark className="mt-2">line {(threshold * 100).toFixed(1)}%</Label>
               </div>
             </div>
-            <p className="text-center text-lg font-semibold">{!live || outOfRange ? "—" : over ? "Flag for inspection" : "Below the decision line · no action"}</p>
+            <p className="text-center text-lg font-semibold">{!live || outOfRange ? "-" : over ? "Flag for inspection" : "Below the decision line · no action"}</p>
             <p className="text-center text-xs text-muted">{live?.model_version ?? "faultlens"} · calibrated probability on synthetic AI4I data</p>
             <div className="flex w-full flex-wrap justify-center gap-2">
               {user ? (
@@ -270,7 +270,7 @@ export function ManualWhatIf({ initial, initialLabel }: { initial: MachineReadin
                   ))}
                 </ul>
               )}
-              <p className="mt-3 text-xs text-muted">One reading at a time, others unchanged. Shows how the model responds — not a guaranteed repair.</p>
+              <p className="mt-3 text-xs text-muted">One reading at a time, others unchanged. Shows how the model responds - not a guaranteed repair.</p>
             </Widget>
           )}
 
