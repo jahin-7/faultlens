@@ -2,21 +2,122 @@
 
 import { ArrowRight, FlaskConical, History, LayoutDashboard, ScanSearch, Server, SlidersHorizontal } from "lucide-react";
 import Link from "next/link";
+import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from "react";
 
 import { DemoButton } from "@/components/AuthForm";
+import { DotField } from "@/components/DotField";
 import { ProbabilityBar } from "@/components/bars";
-import { CountingNumber, RiskGauge } from "@/components/Gauge";
+import { CountingNumber, Num, RiskGauge } from "@/components/Gauge";
 import { Logo } from "@/components/Logo";
-import { ButtonLink, Label, StatusPill, Widget, statusFor } from "@/components/ui";
+import { ButtonLink, Label, StatusPill, Widget, cx, statusFor } from "@/components/ui";
 import { useAuth } from "@/lib/hooks";
 
 // Every figure below is copied from ml/artifacts/ai4i/metadata.json (faultlens-0.3.0, held-out test).
 const THRESHOLD = 0.4823;
 const SAMPLE = [
-  { id: "MCH-006", line: "Line C · L", p: 0.968 },
-  { id: "MCH-005", line: "Line C · M", p: 0.039 },
-  { id: "MCH-004", line: "Line B · L", p: 0.004 },
+  { id: "MCH-006", name: "CNC mill, hardened steel", p: 0.968 },
+  { id: "MCH-005", name: "CNC mill, worn end mill", p: 0.039 },
+  { id: "MCH-004", name: "CNC mill, aluminium", p: 0.004 },
 ];
+const HEADLINE = "See which machine will fail before it does.";
+
+function reducedMotion() {
+  return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+/** True once the element has scrolled into view. */
+function useSeen<T extends Element>() {
+  const ref = useRef<T>(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { setSeen(true); io.disconnect(); } }, { threshold: 0.4 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return [ref, seen] as const;
+}
+
+/** A number that counts up when it first scrolls into view (zero until then, same width). */
+function CountWhenSeen({ value, digits = 0, className, prefix }: { value: number; digits?: number; className?: string; prefix?: ReactNode }) {
+  // Commas for 1,000 and up, so the count never changes format on its way.
+  const [ref, seen] = useSeen<HTMLSpanElement>();
+  return (
+    <span ref={ref}>
+      {prefix}
+      {seen ? <CountingNumber value={value} digits={digits} className={className} group /> : <Num value={(0).toFixed(digits)} className={className} />}
+    </span>
+  );
+}
+
+/**
+ * The hero's live sample: cycles through three machines so the gauge visibly sweeps between
+ * them (pauses on hover, click a row to pick one) and tilts toward the pointer.
+ */
+function HeroCard() {
+  const [active, setActive] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+  const m = SAMPLE.at(active) ?? SAMPLE[0];
+  const status = statusFor(m.p, THRESHOLD);
+
+  useEffect(() => {
+    if (paused || reducedMotion()) return;
+    const t = setTimeout(() => setActive((i) => (i + 1) % SAMPLE.length), 3600);
+    return () => clearTimeout(t);
+  }, [active, paused]);
+
+  function tilt(e: PointerEvent<HTMLDivElement>) {
+    const el = card.current;
+    if (!el || reducedMotion() || e.pointerType !== "mouse") return;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width - 0.5;
+    const y = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = `perspective(1100px) rotateX(${(-y * 7).toFixed(2)}deg) rotateY(${(x * 9).toFixed(2)}deg)`;
+    el.style.boxShadow = `${(-x * 24).toFixed(0)}px ${(18 - y * 14).toFixed(0)}px 40px -18px rgb(15 23 42 / 0.25)`;
+  }
+  function untilt() {
+    setPaused(false);
+    if (card.current) { card.current.style.transform = ""; card.current.style.boxShadow = ""; }
+  }
+
+  return (
+    <div className="float anim-rise" style={{ ["--d" as string]: "350ms" }}>
+      <div ref={card} className="tilt" onPointerMove={tilt} onPointerEnter={() => setPaused(true)} onPointerLeave={untilt}>
+        <Widget aria-label="Sample of the FaultLens dashboard">
+          <div className="flex items-start justify-between gap-3">
+            <div className="min-w-0">
+              <Label>Live sample · {active + 1} of {SAMPLE.length}</Label>
+              <p key={m.id} className="anim-rise mt-0.5 truncate font-medium">{m.id} · {m.name}</p>
+            </div>
+            <span key={status}><StatusPill status={status} /></span>
+          </div>
+          <div className="relative mx-auto mt-8 grid w-fit place-items-center">
+            <RiskGauge value={m.p} threshold={THRESHOLD} size={250} label={`Sample machine ${m.id}: ${(m.p * 100).toFixed(1)}% failure probability`} />
+            <div className="absolute inset-0 flex flex-col items-center justify-center">
+              <CountingNumber value={m.p * 100} redAbove={THRESHOLD * 100} className="text-[2.75rem]" />
+              <Label className="mt-1">% failure probability</Label>
+            </div>
+          </div>
+          <ul className="mt-2 divide-y divide-hairline border-t border-hairline">
+            {SAMPLE.map((x, i) => (
+              <li key={x.id}>
+                <button type="button" onClick={() => setActive(i)} aria-pressed={i === active}
+                  className={cx("group grid w-full grid-cols-[4.75rem_1fr_3.5rem] items-center gap-3 rounded-md px-2 py-2.5 text-left text-sm transition-colors duration-300",
+                    i === active ? "bg-accent-soft" : "hover:bg-ground")}>
+                  <span className={cx("font-medium transition-colors", i === active && "text-accent-ink")}>{x.id}</span>
+                  <ProbabilityBar value={x.p} threshold={THRESHOLD} delay={500 + i * 90} />
+                  <span className={cx("text-right tabular-nums", statusFor(x.p, THRESHOLD) === "inspect" && "text-signal")}>{(x.p * 100).toFixed(1)}%</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Widget>
+      </div>
+    </div>
+  );
+}
 const METRICS = [
   { name: "Precision", value: 0.915, ci: "0.830 to 0.979", note: "of alerts were real failures" },
   { name: "Recall", value: 0.843, ci: "0.725 to 0.941", note: "of failures were caught" },
@@ -39,8 +140,16 @@ const PAGES = [
 
 function Nav() {
   const { user, ready } = useAuth();
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const on = () => setScrolled(window.scrollY > 8);
+    on();
+    window.addEventListener("scroll", on, { passive: true });
+    return () => window.removeEventListener("scroll", on);
+  }, []);
   return (
-    <header className="sticky top-0 z-30 border-b border-hairline bg-panel/85 backdrop-blur-md">
+    <header className={cx("sticky top-0 z-30 border-b bg-panel/85 backdrop-blur-md transition-[box-shadow,border-color] duration-300",
+      scrolled ? "border-hairline shadow-[0_8px_24px_-16px_rgb(15_23_42/0.25)]" : "border-transparent")}>
       <div className="mx-auto flex h-16 max-w-[1180px] items-center justify-between px-5 sm:px-8">
         <Link href="/" aria-label="FaultLens home"><Logo /></Link>
         <nav aria-label="Page" className="hidden items-center gap-7 text-sm text-ink-2 md:flex">
@@ -71,63 +180,44 @@ export function Landing() {
       <Nav />
 
       <main>
-        {/* Hero: the claim, the way in, and a real slice of the dashboard */}
-        <section className="mx-auto grid max-w-[1180px] items-center gap-12 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
-          <div className="anim-rise">
-            <h1 className="text-balance text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem]">
-              See which machine will fail before it does.
-            </h1>
-            <p className="mt-5 max-w-[34rem] text-lg leading-relaxed text-muted">
-              FaultLens turns six operating readings into a calibrated failure probability, so maintenance staff know which machine to inspect first.
-            </p>
-            <div className="mt-8 flex flex-wrap items-start gap-3">
-              {ready && user ? (
-                <ButtonLink href="/overview">Open the dashboard <ArrowRight aria-hidden size={16} /></ButtonLink>
-              ) : (
-                <>
-                  <ButtonLink href="/signup">Create an account <ArrowRight aria-hidden size={16} /></ButtonLink>
-                  <div className="flex flex-col gap-2"><DemoButton /></div>
-                </>
-              )}
+        {/* Hero: the claim, the way in, and a live slice of the dashboard */}
+        <section className="relative">
+          <DotField />
+          <div className="relative mx-auto grid max-w-[1180px] items-center gap-12 px-5 pb-20 pt-14 sm:px-8 lg:grid-cols-[1.05fr_1fr] lg:pt-20">
+            <div>
+              <h1 className="text-balance text-[2.5rem] font-semibold leading-[1.05] tracking-[-0.035em] sm:text-[3.5rem]" aria-label={HEADLINE}>
+                {HEADLINE.split(" ").map((w, i) => (
+                  <span key={i} aria-hidden className="word" style={{ ["--d" as string]: `${i * 70}ms` }}>{w}&nbsp;</span>
+                ))}
+              </h1>
+              <p className="anim-rise mt-5 max-w-[34rem] text-lg leading-relaxed text-muted" style={{ ["--d" as string]: "450ms" }}>
+                FaultLens turns six operating readings into a calibrated failure probability, so maintenance staff know which machine to inspect first.
+              </p>
+              <div className="anim-rise mt-8 flex flex-wrap items-start gap-3" style={{ ["--d" as string]: "600ms" }}>
+                {ready && user ? (
+                  <ButtonLink href="/overview">Open the dashboard <ArrowRight aria-hidden size={16} /></ButtonLink>
+                ) : (
+                  <>
+                    <ButtonLink href="/signup">Create an account <ArrowRight aria-hidden size={16} /></ButtonLink>
+                    <div className="flex flex-col gap-2"><DemoButton /></div>
+                  </>
+                )}
+              </div>
+              <p className="anim-rise mt-8 text-sm text-muted" style={{ ["--d" as string]: "750ms" }}>
+                <span className="font-semibold text-ink">43 of 51</span> failures caught on 1,500 records the model had never seen.
+              </p>
             </div>
-            <p className="mt-8 text-sm text-muted">
-              <span className="font-semibold text-ink">43 of 51</span> failures caught on 1,500 records the model had never seen.
-            </p>
+            <HeroCard />
           </div>
-
-          <Widget className="anim-rise relative" aria-label="Sample of the FaultLens dashboard">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <Label>Highest risk · sample fleet</Label>
-                <p className="mt-0.5 font-medium">MCH-006 · CNC mill, hardened steel</p>
-              </div>
-              <StatusPill status="inspect" />
-            </div>
-            <div className="relative mx-auto mt-8 grid w-fit place-items-center">
-              <RiskGauge value={0.968} threshold={THRESHOLD} size={250} label="Sample machine MCH-006: 96.8% failure probability" />
-              <div className="absolute inset-0 flex flex-col items-center justify-center">
-                <CountingNumber value={96.8} redAbove={THRESHOLD * 100} className="text-[2.75rem]" />
-                <Label className="mt-1">% failure probability</Label>
-              </div>
-            </div>
-            <ul className="mt-2 divide-y divide-hairline border-t border-hairline">
-              {SAMPLE.map((m, i) => (
-                <li key={m.id} className="grid grid-cols-[4.75rem_1fr_3.5rem] items-center gap-3 py-2.5 text-sm">
-                  <span className="font-medium">{m.id}</span>
-                  <ProbabilityBar value={m.p} threshold={THRESHOLD} delay={300 + i * 90} />
-                  <span className={`text-right tabular-nums ${statusFor(m.p, THRESHOLD) === "inspect" ? "text-signal" : ""}`}>{(m.p * 100).toFixed(1)}%</span>
-                </li>
-              ))}
-            </ul>
-          </Widget>
         </section>
 
         {/* How it works */}
         <section id="how" className="scroll-mt-20 border-y border-hairline bg-panel">
           <div className="mx-auto max-w-[1180px] px-5 py-20 sm:px-8">
-            <h2 className="text-[1.875rem] font-semibold tracking-[-0.02em]">How a reading becomes a decision</h2>
-            <p className="mt-2 max-w-[40rem] text-muted">The same pipeline scores a machine you type in, a CSV you upload, and the sample fleet.</p>
-            <ol className="cascade mt-10 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-4">
+            <h2 className="sr text-[1.875rem] font-semibold tracking-[-0.02em]">How a reading becomes a decision</h2>
+            <p className="sr mt-2 max-w-[40rem] text-muted">The same pipeline scores a machine you type in, a CSV you upload, and the sample fleet.</p>
+            <div aria-hidden className="mt-10 h-0.5 overflow-hidden rounded-full bg-hairline"><div className="sr-draw h-full bg-accent" /></div>
+            <ol className="sr-group mt-4 grid gap-px overflow-hidden rounded-xl border border-hairline bg-hairline md:grid-cols-4">
               {STEPS.map((s, i) => (
                 <li key={s.title} className="relative bg-panel p-6">
                   <span className="text-sm font-semibold tabular-nums text-accent-ink">{i + 1}</span>
@@ -141,23 +231,23 @@ export function Landing() {
 
         {/* Results */}
         <section id="results" className="mx-auto max-w-[1180px] scroll-mt-20 px-5 py-20 sm:px-8">
-          <h2 className="text-[1.875rem] font-semibold tracking-[-0.02em]">Tested on 1,500 records it had never seen</h2>
-          <p className="mt-2 max-w-[44rem] text-muted">
+          <h2 className="sr text-[1.875rem] font-semibold tracking-[-0.02em]">Tested on 1,500 records it had never seen</h2>
+          <p className="sr mt-2 max-w-[44rem] text-muted">
             The test set was split off before training and used once. With only 51 failures in it, each result carries a 95% confidence interval.
           </p>
-          <div className="mt-10 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
+          <div className="sr-group mt-10 grid gap-4 lg:grid-cols-[1.2fr_1fr]">
             <Widget aria-label="Confusion matrix">
               <Label>What happened to the 1,500 test records</Label>
-              <div className="mt-4 grid grid-cols-[auto_1fr_1fr] gap-2 text-center text-sm">
+              <div className="sr-pop mt-4 grid grid-cols-[auto_1fr_1fr] gap-2 text-center text-sm">
                 <span />
                 <span className="pb-1 text-xs text-muted">Predicted OK</span>
                 <span className="pb-1 text-xs text-muted">Predicted failure</span>
                 <span className="self-center pr-2 text-left text-xs text-muted">Actually OK</span>
-                <div className="rounded-lg bg-ground p-4"><p className="text-2xl font-semibold tabular-nums">1,445</p><p className="text-xs text-muted">left alone</p></div>
-                <div className="rounded-lg bg-watch-soft p-4"><p className="text-2xl font-semibold tabular-nums text-watch">4</p><p className="text-xs text-muted">false alarms</p></div>
+                <div className="rounded-lg bg-ground p-4"><CountWhenSeen value={1445} className="text-2xl" /><p className="text-xs text-muted">left alone</p></div>
+                <div className="rounded-lg bg-watch-soft p-4"><CountWhenSeen value={4} className="text-2xl text-watch" /><p className="text-xs text-muted">false alarms</p></div>
                 <span className="self-center pr-2 text-left text-xs text-muted">Actually failed</span>
-                <div className="rounded-lg bg-signal-soft p-4"><p className="text-2xl font-semibold tabular-nums text-signal">8</p><p className="text-xs text-muted">missed</p></div>
-                <div className="rounded-lg bg-accent p-4 text-on-accent"><p className="text-2xl font-semibold tabular-nums">43</p><p className="text-xs opacity-90">caught</p></div>
+                <div className="rounded-lg bg-signal-soft p-4"><CountWhenSeen value={8} className="text-2xl text-signal" /><p className="text-xs text-muted">missed</p></div>
+                <div className="rounded-lg bg-accent p-4 text-on-accent"><CountWhenSeen value={43} className="text-2xl" /><p className="text-xs opacity-90">caught</p></div>
               </div>
               <p className="mt-4 text-sm text-muted">7 of the 8 misses are tool-wear or random failures, which the dataset makes unpredictable from a single reading.</p>
             </Widget>
@@ -170,7 +260,7 @@ export function Landing() {
                       <p className="text-sm text-muted">{m.note}</p>
                     </div>
                     <div className="text-right">
-                      <CountingNumber value={m.value} digits={3} className="text-[1.75rem]" />
+                      <CountWhenSeen value={m.value} digits={3} className="text-[1.75rem]" />
                       <p className="text-xs text-muted">95% CI {m.ci}</p>
                     </div>
                   </li>
@@ -183,11 +273,11 @@ export function Landing() {
         {/* Inside the dashboard */}
         <section className="border-y border-hairline bg-panel">
           <div className="mx-auto max-w-[1180px] px-5 py-20 sm:px-8">
-            <h2 className="text-[1.875rem] font-semibold tracking-[-0.02em]">Inside the dashboard</h2>
-            <ul className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
+            <h2 className="sr text-[1.875rem] font-semibold tracking-[-0.02em]">Inside the dashboard</h2>
+            <ul className="sr-group mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
               {PAGES.map(({ Icon, name, body }) => (
-                <li key={name} className="flex gap-3">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-ink"><Icon aria-hidden size={18} /></span>
+                <li key={name} className="group flex gap-3">
+                  <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-accent-soft text-accent-ink transition-transform duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:-rotate-6 group-hover:scale-110"><Icon aria-hidden size={18} /></span>
                   <div>
                     <p className="font-medium">{name}</p>
                     <p className="mt-0.5 text-sm text-muted">{body}</p>
@@ -200,7 +290,7 @@ export function Landing() {
 
         {/* The data, plainly */}
         <section id="data" className="mx-auto max-w-[1180px] scroll-mt-20 px-5 py-20 sm:px-8">
-          <div className="grid gap-8 lg:grid-cols-[1fr_1.4fr]">
+          <div className="sr-group grid gap-8 lg:grid-cols-[1fr_1.4fr]">
             <h2 className="text-[1.875rem] font-semibold tracking-[-0.02em]">The data</h2>
             <div className="space-y-4 text-muted">
               <p>
@@ -215,7 +305,7 @@ export function Landing() {
 
         {/* Final call */}
         <section className="mx-auto max-w-[1180px] px-5 pb-20 sm:px-8">
-          <Widget className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
+          <Widget className="sr flex flex-col items-start justify-between gap-6 md:flex-row md:items-center">
             <div>
               <p className="text-xl font-semibold tracking-[-0.01em]">Check a machine of your own.</p>
               <p className="mt-1 text-muted">Enter six readings and get a probability in under a second.</p>

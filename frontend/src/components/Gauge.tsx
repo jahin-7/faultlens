@@ -19,11 +19,12 @@ export function Num({ value, className, suffix }: { value: string; className?: s
   );
 }
 
-/** A number that counts up to its value; with `redAbove` it turns red the moment the count passes that line. */
-export function CountingNumber({ value, digits = 1, className, suffix, redAbove }: { value: number; digits?: number; className?: string; suffix?: string; redAbove?: number }) {
+/** A number that counts up to its value (`group` adds thousands commas); with `redAbove` it turns red the moment the count passes that line. */
+export function CountingNumber({ value, digits = 1, className, suffix, redAbove, group = false }: { value: number; digits?: number; className?: string; suffix?: string; redAbove?: number; group?: boolean }) {
   const shown = useCountUp(value, redAbove === undefined ? 1100 : 1300);
   const red = redAbove !== undefined && shown >= redAbove;
-  return <Num value={shown.toFixed(digits)} className={cx("transition-colors duration-200", red && "text-signal", className)} suffix={suffix} />;
+  const text = group ? shown.toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits }) : shown.toFixed(digits);
+  return <Num value={text} className={cx("transition-colors duration-200", red && "text-signal", className)} suffix={suffix} />;
 }
 
 const NARROW = "(max-width: 480px)";
