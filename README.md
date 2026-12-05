@@ -6,6 +6,21 @@ Machine-failure risk from six operating readings, with verified evaluation resul
 - `frontend/` — Next.js 16 app: a public landing page and sign-in/sign-up at `/`, then the dashboard behind sign-in: Overview (`/overview`), Machines, Analyze data (manual entry, then CSV), Simulator (demo rules only), Alerts (sample), Model Lab, History.
 - `ml/` — exported Kaggle artifacts and the reference-ranges script. `notebooks/` — the Kaggle training notebooks (v1–v3, telemetry).
 
+## Screenshots
+
+**Landing page**: the hero card cycles through sample machines while the gauge sweeps to each one's risk.
+
+![FaultLens landing page](assets/screenshots/landing.png)
+
+| | |
+| --- | --- |
+| ![Overview: the machine that needs inspection, ranked fleet](assets/screenshots/overview.png) | ![Machine detail: gauge, physics checks, readings and history](assets/screenshots/machine-detail.png) |
+| **Overview**: which machine needs you now | **Machine detail**: why it's at risk |
+| ![Analyze data: score one machine live](assets/screenshots/analyze.png) | ![Model Lab: held-out test results with confidence intervals](assets/screenshots/model-lab.png) |
+| **Analyze data**: score a machine live, or upload a CSV | **Model Lab**: every test metric, with 95% confidence intervals |
+| ![Sign in with a one-click demo account](assets/screenshots/sign-in.png) | ![Overview in dark mode](assets/screenshots/overview-dark.png) |
+| **Sign in**: or use the one-click demo account | **Dark mode** |
+
 ## Run it locally
 
 ```bash
